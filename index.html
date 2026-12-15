@@ -1337,7 +1337,7 @@
 
 <div class="footer">数据：收益簿权威 2026-12-14（累计 +117,073.57 · 7.61% · 纪律第9版「基金买卖细则」）· A股、日经、韩国、港股收盘 2026-12-03 · 美股收盘 2026-12-02 · 科技资金流 Tushare 日序截至 11/04，本轮未刷新 · A股基金净值 12/02 · 嘉实与建信官方净值日 12/01 · 支付宝持仓 2026-12-15 09:41 · 嘉实/建信已无份额、到账金额未提供 · 不构成投资建议</div>
 
-<script src="redemptions.js?v=20261215-v94-full"></script>
+<script src="redemptions.js?v=20261215-v95-full"></script>
 <script>
 Chart.defaults.color='#94a3b8';Chart.defaults.borderColor='#1e293b';Chart.defaults.font.family="-apple-system,'PingFang SC',sans-serif";
 // P3: Chart.js tooltip 全局统一样式（各图只需再写 callbacks）
@@ -2182,7 +2182,7 @@ applyHash();
 // to purge stale cached pages from the buggy cache-first strategy.
 // SW: 版本化注册 — sw.js 内 CACHE_VERSION 每次部署+1，旧缓存自动失效
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js?v=20261215-v94-full').then(reg=>{
+  navigator.serviceWorker.register('sw.js?v=20261215-v95-full').then(reg=>{
     reg.addEventListener('updatefound',()=>{
       const nw=reg.installing;
       nw&&nw.addEventListener('statechange',()=>{ if(nw.state==='activated') location.reload(); });
@@ -2925,10 +2925,9 @@ function filterArchive(){
     if(note){
       var ops=data.ops||{};
       var bits=[];
-      if(data.note)bits.push(esc(data.note));
       if(ops.doNotRebuyIcAiToday)bits.push('今日不加 IC/AI。');
-      if(ops.qdiiDefaultHold)bits.push('QDII 默认持有。');
-      if(ops.remainingFocus&&ops.remainingFocus.length)bits.push('未在这批赎回里的代码：'+ops.remainingFocus.map(esc).join('、')+'。');
+      var focus=(ops.remainingFocus||[]).filter(function(code){return code!=='017731'&&code!=='018147';});
+      if(focus.length)bits.push('未在这批赎回里的代码：'+focus.map(esc).join('、')+'。');
       bits.push('上方可见现金：余额宝来自 2026-12-15 09:41 支付宝截图，工银借记卡9860 仍是 270,000.00。嘉实、建信账户已无份额，到账金额未提供，不加进这格。不再把 11-04 的估算金额加进去。下面各行仍是当时的提交记录。');
       note.innerHTML=bits.join(' ');
     }
