@@ -468,6 +468,7 @@
   .pill-fund{color:var(--blue-2);border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.1);font-family:'JetBrains Mono',ui-monospace,monospace}
   .nav-mini{width:100%;font-size:.75rem}
   .nav-mini td,.nav-mini th{white-space:nowrap}
+  @media(max-width:768px){.nav-mini{font-size:.7rem}.nav-mini td:nth-child(2),.nav-mini td:last-child{white-space:normal;min-width:7em}.table-card,.sc-card,.tf-card{overflow-x:auto}}
   .idx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
   .idx-cell{text-align:center;background:rgba(30,41,59,.45);border:1px solid var(--border);border-radius:8px;padding:8px 4px}
   .idx-cell .k{font-size:.68rem;color:var(--muted)}
@@ -531,8 +532,8 @@
   <span class="asof-k">数据时点</span>
   <span class="asof-item" data-asof="2026-12-15"><span class="asof-tag">收益簿</span><span class="asof-date">2026-12-15</span></span>
   <span class="asof-item" data-asof="2026-12-15"><span class="asof-tag">持仓截图</span><span class="asof-date">支付宝 2026-12-15 09:41 · 14:39 在途申购 · 嘉实/建信 已无份额</span></span>
-  <span class="asof-item" data-asof="2026-11-30"><span class="asof-tag">QDII净值</span><span class="asof-date">嘉实/建信已无份额 · 不新估净值</span></span>
-  <span class="asof-item" data-asof="2026-12-01"><span class="asof-tag">市场数据</span><span class="asof-date">A股 12-03 · 美股 12-02</span></span>
+  <span class="asof-item" id="asofQdii" data-asof="2026-11-30"><span class="asof-tag">QDII净值</span><span class="asof-date">嘉实/建信已无份额 · 不新估净值</span></span>
+  <span class="asof-item" id="asofMarket" data-asof="2026-12-01"><span class="asof-tag">市场数据</span><span class="asof-date">A股 12-03 · 美股 12-02</span></span>
 </div>
 
 <div class="kpi-grid">
@@ -584,18 +585,10 @@
   </div>
 <div class="ec-section" id="ecSection">
     <div class="ec-title">📅 近端事项（核对于 2026-12-02 · 收益簿权威日 2026-12-15）</div>
-    <div class="us-note" style="margin-bottom:8px">A 股、日经、韩国综指、恒生、恒生科技已换成 12-03 官方收盘。美股面板是 12-02 官方收盘，整理时 12-03 常规时段尚未开盘。11/26 感恩节休市。11/27 黑色星期五提前至美东 13:00 收盘已经核实，写在资讯里。现行口令仍是纪律第9版：买之前写好卖点，盘中只执行表。第8版两笔减仓仍无成交证据。融资保证金下调已于 11/30 施行。单日涨跌不改口令。</div>
+    <div class="us-note" style="margin-bottom:8px">市场行情、基金净值和资金流由 tushare 每个工作日自动更新，日期以各面板标注为准。下面的事项是手写整理的，按各条自己的日期读。</div>
     <div class="ec-timeline" id="ecTimeline"></div>
   </div>
-<div class="table-card" id="qdiiBoard" style="margin-bottom:14px">
-  <h3>QDII 净值延迟看板 <span class="date-badge" data-asof="2026-11-27">A股基金 12-02 · 嘉实/建信官方 12-01</span></h3>
-  <div class="lag-row"><div class="lag-name">嘉实全球产业升级股票发起式C</div><div class="lag-bar"><div class="lag-track"><div class="lag-seg done-amber"></div><div class="lag-seg done-anim"></div><div class="lag-seg done-anim"></div></div><span class="lag-fill">官方净值日 12/01</span><span class="lag-nav">3.0724</span></div><div class="lag-status amber">+0.02% · 与 16:48 截图一致 · 12-02 尚未公布</div></div>
-  <div class="lag-row"><div class="lag-name">建信新兴市场混合C</div><div class="lag-bar"><div class="lag-track"><div class="lag-seg done-blue"></div><div class="lag-seg done-blue"></div><div class="lag-seg done-anim"></div></div><span class="lag-fill">官方净值日 12/01</span><span class="lag-nav">1.789</span></div><div class="lag-status amber">+3.71% · 市值仍用截图 11/30 的 1.7250</div></div>
-  <div class="lag-row"><div class="lag-name">长城全球新能源车股票发起式C</div><div class="lag-bar"><div class="lag-track"><div class="lag-seg done-blue"></div><div class="lag-seg done-blue"></div><div class="lag-seg done-anim"></div></div><span class="lag-fill">净值日 12/01</span><span class="lag-nav">2.1374</span></div><div class="lag-status amber">+1.46% · 未出现在支付宝全部持有</div></div>
-  <div class="lag-row"><div class="lag-name">建信新兴市场混合A</div><div class="lag-bar"><div class="lag-track"><div class="lag-seg done-blue"></div><div class="lag-seg done-blue"></div><div class="lag-seg done-anim"></div></div><span class="lag-fill">净值日 12/01</span><span class="lag-nav">1.820</span></div><div class="lag-status amber">+3.70% · 未出现在全部持有</div></div>
-  <div class="lag-row"><div class="lag-name">国富全球科技互联混合人民币A</div><div class="lag-bar"><div class="lag-track"><div class="lag-seg done-blue"></div><div class="lag-seg done-blue"></div><div class="lag-seg done-anim"></div></div><span class="lag-fill">净值日 12/01</span><span class="lag-nav">5.7083</span></div><div class="lag-status amber">+2.36% · 未出现在支付宝全部持有</div></div>
-  <div style="font-size:0.7rem;color:var(--muted);margin-top:6px">💡 净值来源：东财，2026-12-03 约 16:00–16:12 北京时间拉取的已公布单位净值，不是盘中估值，也不改收益簿，也不重估已确认市值。A 股基金官方净值日是 <strong>2026-12-02</strong>：财通集成电路产业股票C 4.3377（+2.66%），东方人工智能主题混合C 2.7041（+2.08%），永赢先锋半导体智选混合C 1.8011（+1.11%），华夏上证科创板半导体材料设备主题ETF联接C 1.9366（+2.64%），南方中证机器人ETF联接C 1.2408（+1.07%），财通资管医疗保健混合C 1.0610（+0.03%）。12-03 尚未公布。嘉实全球产业升级股票发起式C 官方净值日 <strong>2026-12-01</strong>、3.0724（+0.02%），与当时 16:48 截图一致。12-02 尚未公布。建信新兴市场混合C 官方净值日 <strong>2026-12-01</strong>、1.789（+3.71%），当时截图用的是 11-30 的 1.7250。2026-12-15 这两个账户已无份额，不再把当时市值 170,366.11 / 170,391.52 写成当前持仓，到账金额未提供。权威收益日是 <strong>2026-12-15</strong>（当日 +13,780.67，累计 130,854.24，8.50%）。12-15 嘉实、建信当日栏空白，不是 0。</div>
-  </div>
+<div class="table-card" id="qdiiBoard" style="margin-bottom:14px"><div id="tsQdii"><p class="us-note">正在读取 tushare 数据。</p></div></div>
 <div class="table-card" id="holdingsCard"><h3>当前持仓明细 <span class="date-badge" data-asof="2026-12-15">支付宝 2026-12-15 09:41 · 东方人工智能主题混合C 在途 40,000.00 · 嘉实/建信 已无份额</span></h3>
   <div class="holdings-toolbar">
     <input class="holdings-search" id="holdingsSearch" type="text" placeholder="🔍 搜索基金名称或代码...">
@@ -732,130 +725,16 @@
 
 </div>
 <div id="tab-market" style="display:none;">
-<div class="us-panel" id="tsPanel">
-    <div class="us-panel-title">tushare 自动数据 <span class="date-badge" id="tsStamp">加载中</span></div>
-    <div id="tsBody"><p class="us-note">正在读取 tushare-data.js。</p></div>
-    <p class="us-note" style="margin-top:8px">这一块由 GitHub Actions 定时从 tushare 拉取，北京时间工作日 16:30 与次日 06:30 各更新一次，也可以在 Actions 里手动运行。下面手写的面板和要闻不会被它改动。</p>
-  </div>
-<script>
-(function(){
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function pct(v){if(v==null||isNaN(v))return'<span class="muted">—</span>';var cls=v>0?'green':(v<0?'red':'muted');return'<span class="'+cls+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%</span>';}
-  function n2(v){return v==null||isNaN(v)?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  function n4(v){return v==null||isNaN(v)?'—':Number(v).toFixed(4);}
-  function md(d){return d?String(d).slice(5).replace('-','/'):'';}
-  function fail(title,sec){return'<p class="us-note">'+esc(title)+'：没有取到。'+esc(sec&&sec.error||'')+'</p>';}
-  function grid(items){
-    return'<div class="idx-grid">'+items.map(function(it){
-      if(it.missing)return'<div class="idx-cell"><div class="k">'+esc(it.name)+'</div><div class="v">—</div><div class="c muted">近期无数据</div></div>';
-      return'<div class="idx-cell"><div class="k">'+esc(it.name)+' · '+esc(md(it.date))+'</div><div class="v">'+n2(it.close)+'</div><div class="c">'+pct(it.pct)+'</div></div>';
-    }).join('')+'</div>';
-  }
-  function render(D){
-    var body=document.getElementById('tsBody'),stamp=document.getElementById('tsStamp');
-    if(!body)return;
-    if(!D){stamp.textContent='尚未生成';body.innerHTML='<p class="us-note">还没有 tushare 数据。在仓库 Settings → Secrets and variables → Actions 添加 TUSHARE_TOKEN 后，到 Actions 运行「Update tushare data」。</p>';return;}
-    stamp.textContent='更新于 '+D.generated_at+' 北京时间';
-    var h='';
-    var cn=D.cn_indices;
-    h+='<h3 style="margin:4px 0 8px">A 股指数</h3>';
-    if(cn&&cn.ok){
-      h+=grid(cn.items||[]);
-      var t=(cn.turnover||[])[0],p=(cn.turnover||[])[1];
-      if(t){var diff=p?t.total-p.total:null;h+='<p class="us-note">'+esc(t.date)+' 两市成交 '+n2(t.total)+' 亿元（沪市 '+n2(t.sh)+' + 深市 '+n2(t.sz)+'）'+(p?'，较 '+esc(md(p.date))+' '+(diff>=0?'放量 ':'缩量 ')+n2(Math.abs(diff))+' 亿元':'')+'。按上证综指与深证综指成交额相加。</p>';}
-    }else h+=fail('A 股指数（index_daily）',cn);
-    var gl=D.global_indices;
-    h+='<h3 style="margin:12px 0 8px">境外指数</h3>';
-    h+=(gl&&gl.ok)?grid(gl.items||[]):fail('境外指数（index_global）',gl);
-    var fn=D.fund_nav;
-    h+='<h3 style="margin:12px 0 8px">持仓基金已公布净值</h3>';
-    if(fn&&fn.ok){
-      h+='<table class="nav-mini"><thead><tr><th style="text-align:left">代码</th><th style="text-align:left">基金</th><th>净值日</th><th>单位净值</th><th>日涨跌</th></tr></thead><tbody>'+
-        (fn.items||[]).map(function(it){return'<tr><td>'+esc(it.code)+'</td><td style="text-align:left">'+esc(it.name)+'</td><td>'+(it.missing?'—':esc(md(it.date)))+'</td><td>'+n4(it.nav)+'</td><td>'+pct(it.pct)+'</td></tr>';}).join('')+
-        '</tbody></table><p class="us-note">已公布单位净值，不是盘中估值，不重估已确认市值。日涨跌按复权净值计算。</p>';
-    }else h+=fail('基金净值（fund_nav）',fn);
-    var nw=D.news;
-    h+='<h3 style="margin:12px 0 8px">快讯 · 近 24 小时</h3>';
-    if(nw&&nw.ok){
-      var items=nw.items||[];
-      if(!items.length)h+='<p class="us-note">近 24 小时没有快讯。</p>';
-      var row=function(it){var txt=it.title||it.content;var extra=it.title&&it.content?'<div class="news-meta" style="width:100%">'+esc(it.content)+'</div>':'';return'<div class="news-item"><span class="news-time">'+esc(String(it.time).slice(5,16))+'</span><span class="news-title">'+esc(txt)+'</span>'+extra+'</div>';};
-      h+=items.slice(0,10).map(row).join('');
-      if(items.length>10)h+='<details class="collap"><summary>更多快讯 '+(items.length-10)+' 条<span class="chev">▶</span></summary><div class="collap-body">'+items.slice(10).map(row).join('')+'</div></details>';
-      h+='<p class="us-note">来源：tushare 新闻快讯（'+esc(nw.src)+'）。快讯是媒体原文摘录，没有逐条核实。</p>';
-    }else h+=fail('快讯（news）',nw);
-    body.innerHTML=h;
-  }
-  var s=document.createElement('script');
-  s.src='tushare-data.js?t='+Date.now();
-  s.onload=function(){render(window.TUSHARE_DATA||null);};
-  s.onerror=function(){render(null);};
-  document.head.appendChild(s);
-})();
-</script>
-<div class="us-panel">
-    <div class="us-panel-title">A股 2026-12-03 收盘 · 继续缩量收跌，创业板和科创50较弱 <span class="date-badge" data-asof="2026-12-03">市场 2026-12-03</span></div>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">上证指数</div><div class="v">3664.02</div><div class="c red">−0.10%</div></div>
-      <div class="idx-cell"><div class="k">深证成指</div><div class="v">11035.20</div><div class="c red">−0.25%</div></div>
-      <div class="idx-cell"><div class="k">创业板指</div><div class="v">2464.51</div><div class="c red">−0.80%</div></div>
-      <div class="idx-cell"><div class="k">科创50</div><div class="v">1383.20</div><div class="c red">−1.04%</div></div>
-      <div class="idx-cell"><div class="k">沪深300</div><div class="v">4059.93</div><div class="c red">−0.40%</div></div>
-      <div class="idx-cell"><div class="k">上证50</div><div class="v">2832.44</div><div class="c red">−0.23%</div></div>
-    </div>
-    <p class="us-note">2026-12-03 收盘。两市成交 16282.70 亿元（沪市 7287.20 + 深市 8995.50），较 12-02 的 18182.75 亿元再缩 1900.05 亿元，连续第三日缩量。创业板和科创50弱于上证。这是 12-02 缩量反弹之后的缩量收跌。</p>
-    <div class="us-note">2026-12-03 已收盘。腾讯与新浪交叉，16:03、16:12、16:25 价位不变。上证开 3657.99 / 高 3673.76 / 低 3649.47，收 3664.02（−3.74，−0.10%）。深证成指开 11010.16 / 高 11145.64 / 低 10996.98，收 11035.20（−27.23，−0.25%）。创业板开 2464.46 / 高 2503.83 / 低 2455.04，收 2464.51（−19.79，−0.80%）。科创50开 1382.10 / 高 1399.98 / 低 1373.10，收 1383.20（−14.54，−1.04%）。沪深300开 4058.42 / 高 4075.64 / 低 4045.48，收 4059.93（−16.16，−0.40%）。上证50开 2828.91 / 高 2836.15 / 低 2817.26，收 2832.44（−6.56，−0.23%）。国联安中证全指半导体ETF 收 0.841（−1.41%），嘉实上证科创板芯片ETF 收 0.944（−1.56%）。兆易创新收 240.92（−2.05%）。北方华创收 549.00（−3.07%）。中微公司收 276.01（−1.38%）。中际旭创收 484.13（−2.12%）。新易盛收 214.14（−3.53%）。</div>
-  </div>
+<div class="us-panel" id="tsCn"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="us-panel">
-    <div class="us-panel-title">亚洲 2026-12-03 收盘 <span class="date-badge" data-asof="2026-12-03">市场 2026-12-03</span></div>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">日经225</div><div class="v">61609.90</div><div class="c green">+1.61%</div></div>
-      <div class="idx-cell"><div class="k">韩国综指</div><div class="v">5518.27</div><div class="c green">+3.17%</div></div>
-      <div class="idx-cell"><div class="k">恒生指数</div><div class="v">22536.62</div><div class="c red">−0.56%</div></div>
-      <div class="idx-cell"><div class="k">恒生科技</div><div class="v">3517.81</div><div class="c red">−0.64%</div></div>
-    </div>
-    <div class="us-note">日经225官方收 61,609.90，涨 977.17 点（+1.61%），开 60,832.90 / 高 61,773.01 / 低 60,704.12，官方称 6 日连升。韩国综指收 5,518.27（+3.17%，+169.41 点），开 5,355.54，盘中最高 5,548.02，最低 5,351.82，韩联社称连续第 6 个交易日上涨并收复 5,500。恒生指数官方收 22,536.62（−126.73，−0.56%），开 22,692.47 / 高 22,711.45 / 低 22,432.69。恒生科技指数收 3,517.81（−22.54，−0.64%），开 3,546.19 / 高 3,556.79 / 低 3,491.12。日经不用约 44,947 的过期误报。</div>
-  </div>
+  <div class="us-panel" id="tsAsia"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="us-panel">
-    <div class="us-panel-title">美股官方收盘定档 2026-12-02 <span class="date-badge" data-asof="2026-12-02">市场 2026-12-02</span></div>
-    <div class="us-cards">
-      <div class="us-card"><div class="us-label">纳斯达克 · 12/02</div><div class="us-value">24,689.01</div><div class="us-change red">−0.45%</div></div>
-      <div class="us-card"><div class="us-label">标普500 · 12/02</div><div class="us-value">7,401.26</div><div class="us-change red">−0.04%</div></div>
-      <div class="us-card"><div class="us-label">道琼斯 · 12/02</div><div class="us-value">51,257.32</div><div class="us-change green">+0.63%</div></div>
-      <div class="us-card"><div class="us-label">英伟达 · 12/02</div><div class="us-value">151.72</div><div class="us-change red">−3.16%</div></div>
-      <div class="us-card"><div class="us-label">费城半导体 · 12/02</div><div class="us-value">9,626.80</div><div class="us-change red">−2.59%</div></div>
-      <div class="us-card"><div class="us-label">半导体ETF · 12/02</div><div class="us-value">455.42</div><div class="us-change red">−2.51%</div></div>
-      <div class="us-card"><div class="us-label">波动率指数 · 12/02</div><div class="us-value">18.38</div><div class="us-change red">−4.57%</div></div>
-      <div class="us-card"><div class="us-label">纳斯达克100 · 12/02</div><div class="us-value">27,367.56</div><div class="us-change red">−0.57%</div></div>
-    </div>
-    <div class="us-note">官方收盘定档 2026-12-02 常规时段。道指收 51,257.32（+0.63%），标普500 收 7,401.26（−0.04%），纳指收 24,689.01（−0.45%），纳斯达克100 收 27,367.56（−0.57%）。费城半导体收 9,626.80（−2.59%），半导体ETF 收 455.42（−2.51%），英伟达收 151.72（−3.16%，前收用 12-01 官方收盘 156.67），美光科技收 719.51（−1.65%），谷歌A类收 291.63（−2.78%），官方 VIX 收 18.38（−4.57%）。中概互联网ETF 收 21.75（+0.18%），纳斯达克金龙中国指数收 5,358.70（+0.73%），来源是腾讯 usHXC。整理时 12-03 常规时段尚未开盘，面板停在 12-02。</div>
-  </div>
+  <div class="us-panel" id="tsUs"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="asof-bar">
-    <div><strong>资讯更新 2026-12-03</strong> · Asia/Shanghai · 收益簿权威日 2026-12-15 · 美股面板定档 2026-12-02</div>
-    <div class="asof-sub">要闻覆盖至 12-03 的 A 股与亚洲收盘，美股面板定档 12-02。A 股基金净值日是 12-02，12-03 尚未公布。嘉实与建信官方净值日是 12-01。已确认市值仍是 12-02 截图，12-03 14:10–14:11 的 70,000.00 份额确认中。机构研报本轮未取到。收益簿 KPI 是 12-15（累计 130,854.24，8.50%）。科技资金流本轮未刷新。</div>
-  </div>
+  <div class="asof-bar" id="tsAsofBar"><p class="us-note">正在读取 tushare 数据。</p></div>
 
   <div class="table-card">
-    <h3>持仓净值 / 已公布单位净值 <span class="news-meta">· 东财 · 2026-12-03 约 16:12 北京时间 · 不是盘中估值 · 不重估已确认市值</span></h3>
-    <table class="nav-mini"><thead><tr><th style="text-align:left">代码</th><th style="text-align:left">基金</th><th>净值日</th><th>单位净值</th><th>日涨跌</th></tr></thead><tbody>
-      <tr><td>006503</td><td style="text-align:left">财通集成电路产业股票C</td><td>12/02</td><td>4.3377</td><td class="green">+2.66%</td></tr>
-      <tr><td>017811</td><td style="text-align:left">东方人工智能主题混合C</td><td>12/02</td><td>2.7041</td><td class="green">+2.08%</td></tr>
-      <tr><td>025209</td><td style="text-align:left">永赢先锋半导体智选混合C</td><td>12/02</td><td>1.8011</td><td class="green">+1.11%</td></tr>
-      <tr><td>024418</td><td style="text-align:left">华夏上证科创板半导体材料设备主题ETF联接C</td><td>12/02</td><td>1.9366</td><td class="green">+2.64%</td></tr>
-      <tr><td>020608</td><td style="text-align:left">南方中证机器人ETF联接C</td><td>12/02</td><td>1.2408</td><td class="green">+1.07%</td></tr>
-      <tr><td>018485</td><td style="text-align:left">财通资管医疗保健混合C</td><td>12/02</td><td>1.0610</td><td class="green">+0.03%</td></tr>
-      <tr><td>019160</td><td style="text-align:left">中欧产业领航混合C</td><td>12/02</td><td>1.3453</td><td class="green">+4.90%</td></tr>
-      <tr><td>027363</td><td style="text-align:left">中加睿新智选混合C</td><td>12/02</td><td>0.6495</td><td class="green">+3.23%</td></tr>
-      <tr><td>017731</td><td style="text-align:left">嘉实全球产业升级股票发起式C</td><td>12/01</td><td>3.0724</td><td class="green">+0.02%</td></tr>
-      <tr><td>018147</td><td style="text-align:left">建信新兴市场混合C</td><td>12/01</td><td>1.789</td><td class="green">+3.71%</td></tr>
-      <tr><td>018036</td><td style="text-align:left">长城全球新能源车股票发起式C</td><td>12/01</td><td>2.1374</td><td class="green">+1.46%</td></tr>
-      <tr><td>006373</td><td style="text-align:left">国富全球科技互联混合人民币A</td><td>12/01</td><td>5.7083</td><td class="green">+2.36%</td></tr>
-      <tr><td>539002</td><td style="text-align:left">建信新兴市场混合A</td><td>12/01</td><td>1.820</td><td class="green">+3.70%</td></tr>
-    </tbody></table>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">上表是已公布单位净值，不重估已确认市值。A 股基金官方净值日是 2026-12-02，12-03 尚未公布。中欧产业领航混合C 1.3453、中加睿新智选混合C 0.6495 只作当时参考。2026-12-15 09:41 截图市值是 132,340.90 / 9,305.62。嘉实全球产业升级股票发起式C 官方净值日是 12-01、3.0724（+0.02%），建信新兴市场混合C 官方净值日是 12-01、1.789（+3.71%）。2026-12-15 这两个账户已无份额，不再把当时截图市值 170,366.11 / 170,391.52 写成当前持仓。收益簿权威日另见页头。</p>
+    <div id="tsNav"><p class="us-note">正在读取 tushare 数据。</p></div>
     <h3 style="margin-top:14px">11/04 非官方估值 · 历史归档 <span class="news-meta">· 本轮不沿用 · 不是 11/30 官方净值 · 不进收益簿</span></h3>
     <table class="nav-mini"><thead><tr><th style="text-align:left">代码</th><th style="text-align:left">基金</th><th>参照净值日</th><th>估算涨跌</th><th>估算净值</th><th>覆盖率</th><th>标注</th></tr></thead><tbody>
       <tr><td>017811</td><td style="text-align:left">东方人工智能主题 C</td><td>11/03</td><td class="green">+17.01%</td><td>2.3429</td><td>80.85%</td><td>非官方 · 赎回在途</td></tr>
@@ -868,6 +747,12 @@
       <tr><td>539002</td><td style="text-align:left">建信新兴市场混合 A</td><td>11/02</td><td>0.00%</td><td>2.0320</td><td>8.92%</td><td>非官方 · 境外覆盖不足</td></tr>
     </tbody></table>
     <p style="font-size:.72rem;color:var(--muted);margin-top:8px">估值来自 2026-11-04 约 15:40 的重仓股加权参考，不是天天基金公布净值。018036、006373 本包没有估值行。017731 覆盖率 2.73%，018147 / 539002 估值为 0 只说明覆盖不够，不代表当日涨跌为 0。017811 / 006503 赎回在途金额仍以 redemptions.js 为准，这里不改。</p>
+  </div>
+
+  <div class="us-panel" id="tsPanel">
+    <div class="us-panel-title">两融与快讯 <span class="date-badge" id="tsStamp">加载中</span></div>
+    <div id="tsBody"><p class="us-note">正在读取 tushare 数据。</p></div>
+    <p class="us-note" style="margin-top:8px">本页行情、净值、资金流、研报、公告和快讯由 GitHub Actions 从 tushare 拉取，北京时间工作日 16:30 与次日 06:30 各更新一次，也可以在 Actions 里手动运行。要闻速览、纪律解读和交易日志是手写的，不会被它改动。</p>
   </div>
 
   <div class="table-card news-section">
@@ -944,13 +829,11 @@
     </div>
   </div>
 
-  <div class="table-card news-section">
-    <h3>机构研报精选 <span class="date-badge stale">本轮未取到</span></h3>
-    <p class="miss">— 暂缺 · 本轮未取到 / as-of 2026-12-01。公开网页里对分析师观点的媒体转述不写入研报区，也不用旧材料充当本轮更新。</p>
-  </div>
+  <div class="table-card news-section" id="tsReports"><p class="us-note">正在读取 tushare 数据。</p></div>
 
   <div class="table-card news-section">
-    <h3>公告与事件 <span class="news-meta">· 与持仓主题相关 · 只写已给出的事实</span></h3>
+    <h3>公告与事件 <span class="news-meta">· 持仓穿透个股公告自动列出 · 下面的事件是手写整理</span></h3>
+    <div id="tsAnns"></div>
     <div class="brief-list">
       <article class="brief-card"><div class="brief-top"><span class="brief-date">2026-12-01</span><span class="pill pill-ok">已核实</span><span class="pill">公司官方 PDF</span></div><div class="brief-title">沃伦·巴菲特于 12 月 1 日去世，享年 96 岁</div><p class="brief-sum">伯克希尔公告日期是 2026 年 12 月 1 日，发生在美股 12-01 常规时段收盘之后。霍华德·巴菲特仍任董事长。这是公告事实，不是加 A 股集成电路或人工智能的理由。</p></article>
       <article class="brief-card"><div class="brief-top"><span class="brief-date">2026-11-23</span><span class="pill pill-ok">已核实</span><span class="pill">英伟达新闻稿</span></div><div class="brief-title">黄仁勋立即恢复职务；Harvey C. Jones 仍任主席</div><p class="brief-sum">英伟达官方新闻稿：董事会宣布立即恢复黄仁勋担任总裁、首席执行官和董事。Harvey C. Jones 继续担任董事长。Colette Kress 结束代首席执行官、继续任首席财务官。公司将新设首席合规官。独立调查继续，并将配合政府问询。不要回退成仍在辞职。</p></article>
@@ -1008,101 +891,21 @@
 <details class="collap" id="advRadar">
   <summary>雷达明细 · ETF / 港股 / 美股 / 产业链 <span class="news-meta">默认折叠</span><span class="chev">▶</span></summary>
   <div class="collap-body">
-<div class="us-panel">
-    <div class="us-panel-title">美东 2026-12-02 常规时段收盘 · 与上方收盘卡相同 <span class="date-badge" data-asof="2026-12-02">市场 2026-12-02</span></div>
-    <div class="us-cards">
-      <div class="us-card"><div class="us-label">纳斯达克 · 12/02</div><div class="us-value">24,689.01</div><div class="us-change red">−0.45%</div></div>
-      <div class="us-card"><div class="us-label">道琼斯 · 12/02</div><div class="us-value">51,257.32</div><div class="us-change green">+0.63%</div></div>
-      <div class="us-card"><div class="us-label">英伟达 · 12/02</div><div class="us-value">151.72</div><div class="us-change red">−3.16%</div></div>
-      <div class="us-card"><div class="us-label">费城半导体 · 12/02</div><div class="us-value">9,626.80</div><div class="us-change red">−2.59%</div></div>
-      <div class="us-card"><div class="us-label">半导体ETF · 12/02</div><div class="us-value">455.42</div><div class="us-change red">−2.51%</div></div>
-      <div class="us-card"><div class="us-label">标普500 · 12/02</div><div class="us-value">7,401.26</div><div class="us-change red">−0.04%</div></div>
-    </div>
-    <div class="us-note">与本页上方美股卡相同：官方收盘定档 2026-12-02。波动率指数 18.38（−4.57%），纳斯达克100 27,367.56（−0.57%），美光科技 719.51（−1.65%），谷歌A类 291.63（−2.78%），中概互联网ETF 21.75（+0.18%），纳斯达克金龙中国指数 5,358.70（+0.73%）。金龙中国用腾讯 usHXC。</div>
-  </div>
+<div class="us-panel" id="tsRadarUs"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="asof-bar">
-    <div><strong>市场雷达</strong> · A股收盘是 2026-12-03 · 美股官方收盘是 2026-12-02 · ETF / 港股网格 / 五板块仍是 11/04</div>
-    <div class="asof-sub">本折叠里的美股卡已换成 12-02，与上方美股面板相同。A 股指数条已换成 12-03 收盘。下面 ETF 网格、港股网格和五板块资金流没有新的完整序列，仍是 2026-11-04 的历史快照，本轮未刷新。科技资金流同样本轮未刷新。</div>
-  </div>
+  <div class="asof-bar" id="tsRadarAsof"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="sc-card" style="padding:12px 14px">
-    <h2 style="margin-bottom:8px">A 股指数 <span style="font-size:.7rem;color:var(--muted)">· 12-03 收盘 · 与上方收盘条相同</span></h2>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">上证指数</div><div class="v">3664.02</div><div class="c red">−0.10%</div></div>
-      <div class="idx-cell"><div class="k">深证成指</div><div class="v">11035.20</div><div class="c red">−0.25%</div></div>
-      <div class="idx-cell"><div class="k">创业板指</div><div class="v">2464.51</div><div class="c red">−0.80%</div></div>
-      <div class="idx-cell"><div class="k">科创50</div><div class="v">1383.20</div><div class="c red">−1.04%</div></div>
-      <div class="idx-cell"><div class="k">沪深300</div><div class="v">4059.93</div><div class="c red">−0.40%</div></div>
-      <div class="idx-cell"><div class="k">上证50</div><div class="v">2832.44</div><div class="c red">−0.23%</div></div>
-    </div>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">2026-12-03 收盘，与上方收盘条相同。两市成交 16282.70 亿元，较 12-02 的 18182.75 亿元再缩 1900.05 亿元。这是缩量收跌。</p>
-  </div>
+  <div class="sc-card" style="padding:12px 14px" id="tsRadarCn"><p class="us-note">正在读取 tushare 数据。</p></div>
 
-  <div class="sc-card" style="padding:12px 14px">
-    <h2 style="margin-bottom:8px">ETF <span style="font-size:.7rem;color:var(--muted)">· 11/04 历史快照 · 本轮未刷新 · 不是 11/30 收盘</span></h2>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">512480 半导体ETF</div><div class="v">0.772</div><div class="c green">+9.97%</div></div>
-      <div class="idx-cell"><div class="k">512760 芯片ETF国泰</div><div class="v">0.832</div><div class="c green">+10.05%</div></div>
-      <div class="idx-cell"><div class="k">159995 芯片ETF华夏</div><div class="v">0.836</div><div class="c green">+10.00%</div></div>
-      <div class="idx-cell"><div class="k">588000 科创50ETF</div><div class="v">1.340</div><div class="c green">+10.29%</div></div>
-      <div class="idx-cell"><div class="k">515000 科技ETF</div><div class="v">0.964</div><div class="c green">+8.68%</div></div>
-      <div class="idx-cell"><div class="k">159819 人工智能ETF</div><div class="v">1.401</div><div class="c green">+7.77%</div></div>
-      <div class="idx-cell"><div class="k">159732 消费电子ETF</div><div class="v">1.043</div><div class="c green">+8.42%</div></div>
-      <div class="idx-cell"><div class="k">512170 医疗ETF</div><div class="v">0.347</div><div class="c green">+3.58%</div></div>
-      <div class="idx-cell"><div class="k">518880 黄金ETF</div><div class="v">8.229</div><div class="c green">+3.00%</div></div>
-      <div class="idx-cell"><div class="k">512400 有色ETF南方</div><div class="v">1.469</div><div class="c green">+5.91%</div></div>
-      <div class="idx-cell"><div class="k">159980 有色ETF大成</div><div class="v">2.065</div><div class="c red">-0.05%</div></div>
-      <div class="idx-cell"><div class="k">515220 煤炭ETF</div><div class="v">1.210</div><div class="c red">-0.41%</div></div>
-    </div>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">金强、煤弱，有色两只 ETF 一只 +5.91%、一只 -0.05%，资源内部不齐。芯片 ETF 近涨停不改「停加不斩」。</p>
-  </div>
+  <div class="sc-card" style="padding:12px 14px" id="tsEtf"><p class="us-note">正在读取 tushare 数据。</p></div>
+
+  <div class="sc-card" id="tsSectors"><p class="us-note">正在读取 tushare 数据。</p></div>
+
+  <div class="sc-card" id="tsHk"><p class="us-note">正在读取 tushare 数据。</p></div>
+
 
   <div class="sc-card">
-    <h2>五板块 <span class="date-badge stale">本轮未刷新</span> <span style="font-size:.7rem;color:var(--muted)">· 日序仍截至 11/04 · 不编造 11/30 数字</span></h2>
-    <table class="radar-table">
-      <thead><tr><th>行业</th><th>11/04 涨跌</th><th>11/04 主力(亿)</th><th>近5日主力</th><th>近10日主力</th></tr></thead>
-      <tbody>
-        <tr><td>半导体</td><td class="green">+10.64%</td><td class="green">+195.89</td><td class="red">-82.00</td><td class="red">-124.24</td></tr>
-        <tr><td>通信设备</td><td class="green">+5.72%</td><td class="green">+76.94</td><td class="red">-176.14</td><td class="red">-248.33</td></tr>
-        <tr><td>消费电子</td><td class="green">+4.96%</td><td class="green">+34.36</td><td class="red">-46.23</td><td class="red">-54.99</td></tr>
-        <tr><td>元件</td><td class="green">+7.26%</td><td class="green">+49.86</td><td class="red">-108.94</td><td class="red">-253.06</td></tr>
-        <tr><td>光学光电子</td><td class="green">+4.83%</td><td class="green">+17.63</td><td class="red">-27.74</td><td class="red">-52.80</td></tr>
-      </tbody>
-    </table>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">近5日是 10/29、10/30、11/02、11/03、11/04；近10日是 10/22–11/04。11/03 半导体主力 -131.43 与上一版当日一致。北向净额暂缺。新浪截面仍是 10/23，不能与这张表横比。</p>
-  </div>
-
-  <div class="sc-card">
-    <h2>港股 <span class="date-badge stale">本轮未刷新</span> <span style="font-size:.7rem;color:var(--muted)">· 仍是 11/04 收盘 · 11-30 恒生见上方面板</span></h2>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">恒生指数</div><div class="v">23882.72</div><div class="c green">+1.52%</div></div>
-      <div class="idx-cell"><div class="k">腾讯控股</div><div class="v">401.40</div><div class="c green">+1.06%</div></div>
-      <div class="idx-cell"><div class="k">阿里巴巴-W</div><div class="v">100.60</div><div class="c green">+1.05%</div></div>
-      <div class="idx-cell"><div class="k">美团-W</div><div class="v">75.10</div><div class="c green">+1.01%</div></div>
-      <div class="idx-cell"><div class="k">中芯国际</div><div class="v">46.46</div><div class="c green">+9.01%</div></div>
-      <div class="idx-cell"><div class="k">南方恒生科技</div><div class="v">3.854</div><div class="c green">+1.47%</div></div>
-    </div>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">涨跌相对各自前收。恒生前收 23525.97。中芯国际跟涨，不改广发港股创新药的已公布净值（仍是 11/03）。</p>
-  </div>
-
-  <div class="sc-card">
-    <h2>美股 11/03 收盘 <span style="font-size:.7rem;color:var(--muted)">· 11/04 尚未收盘 · 期货午后报价不记收盘</span></h2>
-    <div class="idx-grid">
-      <div class="idx-cell"><div class="k">纳斯达克</div><div class="v">25372.01</div><div class="c green">+0.83%</div></div>
-      <div class="idx-cell"><div class="k">道琼斯</div><div class="v">51786.72</div><div class="c red">-0.38%</div></div>
-      <div class="idx-cell"><div class="k">标普500</div><div class="v">7568.92</div><div class="c green">+0.36%</div></div>
-      <div class="idx-cell"><div class="k">SMH</div><div class="v">518.52</div><div class="c green">+2.01%</div></div>
-      <div class="idx-cell"><div class="k">SOXX</div><div class="v">465.00</div><div class="c green">+2.50%</div></div>
-      <div class="idx-cell"><div class="k">NVDA</div><div class="v">206.69</div><div class="c green">+2.29%</div></div>
-      <div class="idx-cell"><div class="k">MU</div><div class="v">855.10</div><div class="c green">+2.58%</div></div>
-      <div class="idx-cell"><div class="k">AMD</div><div class="v">483.90</div><div class="c green">+3.65%</div></div>
-    </div>
-    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">AVGO 332.13（+3.07%），TSM 404.80（+1.55%）。费城半导体指数、VIX、罗素2000、日经、韩股本轮没有新的 11/04 收盘。AMD 盘后财报超预期，盘后涨幅不记入 483.90 这个收盘价。</p>
-  </div>
-
-  <div class="sc-card">
-    <h2>美股重仓报价 <span style="font-size:.7rem;color:var(--muted)">· 2026-11-03 收盘 · 腾讯行情 · 无公开价的标 —</span></h2>
+    <h2 id="tsWatchTitle">美股重仓报价 <span style="font-size:.7rem;color:var(--muted)">· 正在读取 tushare</span></h2>
     <div class="watch-grid" id="watchGrid"></div>
   </div>
 
@@ -1131,16 +934,13 @@
   </div>
 </details>
 <details class="collap" id="advFlow">
-  <summary>科技资金流 · 日序至 11/04 <span class="date-badge stale">本轮未刷新</span> <span class="news-meta">默认折叠 · as-of 2026-11-04 · 半导体当日 +195.89 亿</span><span class="chev">▶</span></summary>
+  <summary>科技资金流 <span class="date-badge" id="tsFlowSummary">读取中</span> <span class="news-meta">默认折叠 · tushare 东财板块资金流</span><span class="chev">▶</span></summary>
   <div class="collap-body">
 
-  <div class="asof-bar">
-    <div><strong>科技资金流 · 日序截至 2026-11-04</strong> · <span class="date-badge stale">本轮未刷新</span> · 单位：亿元</div>
-    <div class="asof-sub">本轮没有新的 Tushare 日序，下面的数字没有续到 11/30，不要当成已经更新。日序仍是 moneyflow_ind_dc，截至 11/04 · 近10交易日（10/22–11/04）。11/04 半导体主力 +195.89 亿。新浪行业/概念截面仍是 2026-10-23。</div>
-  </div>
+  <div class="asof-bar" id="tsFlowAsof"><p class="us-note">正在读取 tushare 数据。</p></div>
 
   <div class="tf-card">
-    <h2>行业·科技相关净流入 <span class="badge">新浪截面停在 2026-10-23 · 未更新</span></h2>
+    <h2>行业·科技相关净流入 <span class="badge"><span data-ts-flow-asof>读取中</span> 当日</span></h2>
     <div class="chart-wrap" style="height:220px"><canvas id="tfIndChart"></canvas></div>
     <p class="tf-insight" id="tfTodayNote"></p>
   </div>
@@ -1150,11 +950,11 @@
       <thead><tr><th>板块</th><th>今日净流入(亿)</th><th>涨跌%</th><th>领涨</th></tr></thead>
       <tbody id="tfIndBody"></tbody>
     </table>
-    <p class="tf-insight">上面这张新浪表停在 2026-10-23，本轮没有带日期的新截面。Tushare 日序截至 11/04 · 近10交易日（10/22–11/04），只覆盖半导体、通信设备、消费电子、元件、光学光电子。消费电子名字相同，两套口径数字不能横比。</p>
+    <p class="tf-insight">数据来自东财板块资金流（tushare moneyflow_ind_dc），「行业·科技相关」按名称挑出电子、半导体、通信、计算机、软件等行业。五板块日序与这里是同一口径。</p>
   </div>
 
   <div class="tf-card">
-    <h2>概念·科技相关净流入 <span class="badge">新浪截面停在 2026-10-23 · 未更新</span></h2>
+    <h2>概念·科技相关净流入 <span class="badge"><span data-ts-flow-asof>读取中</span> 当日</span></h2>
     <div class="chart-wrap" style="height:480px"><canvas id="tfConChart"></canvas></div>
   </div>
   <div class="tf-card">
@@ -1167,14 +967,14 @@
 
   <div class="charts-grid">
     <div class="tf-card">
-      <h2>全市场行业流入 TOP10 <span class="badge">新浪截面停在 2026-10-23</span></h2>
+      <h2>全市场行业流入 TOP10 <span class="badge"><span data-ts-flow-asof>读取中</span> 当日</span></h2>
       <table class="tf-table">
         <thead><tr><th>板块</th><th>今日净流入(亿)</th><th>涨跌%</th><th>领涨</th></tr></thead>
         <tbody id="tfTopBody"></tbody>
       </table>
     </div>
     <div class="tf-card">
-      <h2>全市场行业流出 <span class="badge">新浪截面停在 2026-10-23</span></h2>
+      <h2>全市场行业流出 <span class="badge"><span data-ts-flow-asof>读取中</span> 当日</span></h2>
       <table class="tf-table">
         <thead><tr><th>板块</th><th>今日净流入(亿)</th><th>涨跌%</th><th>领涨</th></tr></thead>
         <tbody id="tfBotBody"></tbody>
@@ -1182,18 +982,17 @@
     </div>
   </div>
   <div class="tf-card">
-    <h2>全市场行业 · 流入前五与流出前五 <span class="badge">新浪截面停在 2026-10-23</span></h2>
+    <h2>全市场行业 · 流入前五与流出前五 <span class="badge"><span data-ts-flow-asof>读取中</span> 当日</span></h2>
     <div class="chart-wrap" style="height:360px"><canvas id="tfMktChart"></canvas></div>
   </div>
 
   <div class="tf-card">
-    <h2>五板块 · 近5日 / 近10日 <span class="badge">本轮未刷新 · Tushare 日序仍截至 11/04</span></h2>
-    <p class="tf-insight"><strong>本轮未刷新。日序仍截至 11/04 · 近10交易日（10/22–11/04），没有续到 11/30。</strong>近5日是 10/29、10/30、11/02、11/03、11/04。11/04 主力净额：半导体 +195.89、通信设备 +76.94、消费电子 +34.36、元件 +49.86、光学光电子 +17.63。半导体近5日 -82.00，近10日 -124.24。这些不是 11/30 的数字。</p>
+    <h2>五板块 · 近5日 / 近10日 <span class="badge">截至 <span data-ts-flow-asof>读取中</span></span></h2>
     <div class="chart-wrap" style="height:320px"><canvas id="tfWinChart"></canvas></div>
     <table class="tf-table" style="margin-top:12px">
       <thead><tr>
         <th>板块</th>
-        <th>11/04 当日</th>
+        <th><span data-ts-flow-last>最近</span> 当日</th>
         <th>近5日</th>
         <th>近10日</th>
         <th>10日超大单</th>
@@ -1207,7 +1006,7 @@
   </div>
 
   <div class="tf-card">
-    <h2>主力净流入日序 <span class="badge">Tushare · 截至 11/04 · 近10交易日 · 亿元</span></h2>
+    <h2>主力净流入日序 <span class="badge">tushare · 截至 <span data-ts-flow-asof>读取中</span> · 近10交易日 · 亿元</span></h2>
     <div class="chart-wrap" style="height:320px"><canvas id="tfDailyChart"></canvas></div>
     <table class="tf-table" id="tfDailyTable"></table>
   </div>
@@ -1401,7 +1200,7 @@
 
 </div>
 
-<div class="footer">数据：收益簿权威 2026-12-15（累计 +130,854.24 · 8.50% · 纪律第9版「基金买卖细则」）· A股、日经、韩国、港股收盘 2026-12-03 · 美股收盘 2026-12-02 · 科技资金流 Tushare 日序截至 11/04，本轮未刷新 · A股基金净值 12/02 · 嘉实与建信官方净值日 12/01 · 支付宝持仓 2026-12-15 09:41 · 余额宝 289,157.17（09:41 的 329,157.17 减去在途 40,000.00）· 东方人工智能主题混合C 显示 126,050.07，含在途 40,000.00，已确认市值 86,050.07，份额待确认 · 嘉实/建信已无份额、到账金额未提供 · 不构成投资建议</div>
+<div class="footer">数据：收益簿权威 2026-12-15（累计 +130,854.24 · 8.50% · 纪律第9版「基金买卖细则」）· 行情、基金净值、科技资金流、研报和公告来自 tushare，<span id="tsFooter">每个工作日自动更新</span> · 支付宝持仓 2026-12-15 09:41 · 余额宝 289,157.17（09:41 的 329,157.17 减去在途 40,000.00）· 东方人工智能主题混合C 显示 126,050.07，含在途 40,000.00，已确认市值 86,050.07，份额待确认 · 嘉实/建信已无份额、到账金额未提供 · 不构成投资建议</div>
 
 <script src="redemptions.js?v=20261216-v97-full"></script>
 <script>
@@ -2426,10 +2225,11 @@ function tfRenderTables(){
   var con=TF_SINA.concept_tech.slice().sort(function(a,b){return b.net_yi-a.net_yi;});
   var semi=tfSum(DATA['半导体'].series.map(function(d){return d.main;}));
   var top3=con.slice(0,3).map(function(r){return r.name+' '+tfYi(r.net_yi);}).join('、');
-  tfSetText('tfTodayNote',
-    '新浪行业/概念仍是 2026-10-23 截面，不是 11/04 今日榜。该截面里 '+ind[0].name+' '+tfYi(ind[0].net_yi)+' 亿居前，'+ind[ind.length-1].name+' '+tfYi(ind[ind.length-1].net_yi)+' 亿居后。概念净流入靠前：'+top3+'。');
-  tfSetText('tfWindowNote',
-    'Tushare 近10交易日半导体主力累计 '+tfYi(semi)+' 亿（日序截至 11/04，窗口 10/22–11/04，本轮未刷新，未续到 11/30）。11/04 当日 +195.89 亿。新浪行业/概念截面仍停在 2026-10-23。消费电子名字相同，两套口径数字不能横比。');
+  var tsN=(typeof window.tsFlowNotes==='function')?window.tsFlowNotes():null;
+  tfSetText('tfTodayNote',tsN?tsN.today:
+    '行业/概念截面 '+(TF_SINA.as_of||'')+'：'+ind[0].name+' '+tfYi(ind[0].net_yi)+' 亿居前，'+ind[ind.length-1].name+' '+tfYi(ind[ind.length-1].net_yi)+' 亿居后。概念净流入靠前：'+top3+'。');
+  tfSetText('tfWindowNote',tsN?tsN.window:
+    '近'+DATA['半导体'].series.length+'个交易日半导体主力累计 '+tfYi(semi)+' 亿。');
 }
 
 function tfRenderCharts(){
@@ -2540,8 +2340,7 @@ function initTechFlow(){
 
 window.addEventListener('resize',function(){tfCharts.forEach(function(c){try{c.resize();}catch(e){}})});
 
-function initSemicon(){
-  if(document.getElementById('watchGrid').innerHTML)return;
+function renderWatchGrid(){
   var stocks=[
     {sym:'NVDA',name:'英伟达 · 11/03',price:206.69,chg:2.29,funds:['017731','006373']},
     {sym:'MU',name:'美光 · 11/03',price:855.10,chg:2.58,funds:['017731','006373']},
@@ -2549,6 +2348,7 @@ function initSemicon(){
     {sym:'TSM',name:'台积电 · 11/03',price:404.80,chg:1.55,funds:['017731','006373']},
     {sym:'AVGO',name:'博通 · 11/03',price:332.13,chg:3.07,funds:['017731','006373']}
   ];
+  if(typeof window.tsPatchWatch==='function')stocks=window.tsPatchWatch(stocks);
   var grid=document.getElementById('watchGrid'),html='';
   stocks.forEach(function(s){
     var up=s.chg>0, sign=up?'+':'', cls=up?'up':(s.chg<0?'down':'');
@@ -2559,8 +2359,11 @@ function initSemicon(){
     html+='<div class="watch-card '+cls+'"><div class="watch-symbol">'+s.sym+'</div><div class="watch-name">'+s.name+'</div><div class="watch-price">'+price+'</div><div class="watch-change '+chgCls+'">'+chgStr+'</div><div class="watch-funds">'+fundTags+'</div></div>';
   });
   grid.innerHTML=html;
-
+}
+function initSemicon(){
+  renderWatchGrid();
   var svg=document.getElementById('chainSvg');
+  if(svg.innerHTML)return;
   svg.innerHTML='<defs><marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker></defs>'+
     '<rect x="15" y="55" width="130" height="65" rx="8" fill="rgba(30,41,59,.6)" stroke="#1e293b" stroke-width="1.5"/>'+
     '<text x="80" y="82" fill="#e2e8f0" font-size="12" font-weight="600" text-anchor="middle">🫧 原材料/气体</text>'+
@@ -2606,7 +2409,7 @@ function initSemicon(){
     '<text x="465" y="325" fill="#3b82f6" font-size="8" text-anchor="middle">018036 ¥14.8万 (新能源车)</text>'+
     // 底部说明
     '<text x="300" y="360" fill="#94a3b8" font-size="9" text-anchor="middle">本图仍是2026-10-23，未按12-01持仓重画。当前持仓见持仓明细</text>'+
-    '<text x="300" y="375" fill="#94a3b8" font-size="8" text-anchor="middle">资金流在本页折叠区：Tushare日序截至11/04，本轮未刷新；新浪截面仍是10/23</text>'+
+    '<text x="300" y="375" fill="#94a3b8" font-size="8" text-anchor="middle">资金流见本页「科技资金流」折叠区，由 tushare 每个工作日自动更新</text>'+
     '<text x="300" y="400" fill="#475569" font-size="7" text-anchor="middle">本图金额是10-23。当前持仓是2026-12-01截图 | 灰色虚线框=当时已清仓环节</text>';
 }
 
@@ -3041,5 +2844,6 @@ function filterArchive(){
   renderSensitivity();
 })();
 </script>
+<script src="tushare-render.js" defer></script>
 </body>
 </html>
