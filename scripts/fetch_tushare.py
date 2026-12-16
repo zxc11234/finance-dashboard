@@ -161,12 +161,15 @@ def num(v, nd=None):
 
 def section(fn):
     """Run one dataset; return its data or an error marker."""
+    t0 = time.time()
     try:
-        return {"ok": True, **fn()}
+        out = {"ok": True, **fn()}
     except TushareError as exc:
-        return {"ok": False, "error": str(exc)}
+        out = {"ok": False, "error": str(exc)}
     except Exception as exc:  # keep other sections alive
-        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        out = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    print(f"  ...用时 {time.time() - t0:.0f} 秒", file=sys.stderr, flush=True)
+    return out
 
 
 def by_date_desc(rows, key="trade_date"):
