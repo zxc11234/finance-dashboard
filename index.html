@@ -512,7 +512,9 @@
   .pipe .arr{color:var(--muted);font-size:.65rem}
   .cash-note{font-size:.7rem;color:var(--muted);margin-top:8px;line-height:1.5}
   @media(max-width:480px){
-    .kpi-grid{grid-template-columns:1fr 1fr;gap:6px}
+    .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .kpi-card{min-width:0}
+    .kpi-sub{overflow-wrap:anywhere}
     .kpi-hero{grid-column:1 / -1}
     .kpi-hero .kpi-value{font-size:1.45rem;background:none;-webkit-text-fill-color:var(--text);color:var(--text)}
     .kpi-value{font-size:1.02rem}
