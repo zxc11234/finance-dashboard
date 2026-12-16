@@ -43,8 +43,8 @@ const { chromium } = require('playwright');
     if (vp.n==='mobile') {
       await p.evaluate(() => switchTab('overview'));
       await p.waitForTimeout(800);
-      const wide = await p.evaluate(() => { const cw = document.documentElement.clientWidth, out = [];
-        document.querySelectorAll('body *').forEach(x => { const r = x.getBoundingClientRect(); if (r.width && r.right > cw + 1 && x.offsetParent !== null) out.push(x.tagName + (x.id?'#'+x.id:'') + '.' + String(x.className).slice(0,40) + ' L=' + Math.round(r.left) + ' R=' + Math.round(r.right) + ' pos=' + getComputedStyle(x).position + ' ' + (x.textContent||'').trim().slice(0,25)); });
+      const wide = await p.evaluate(() => { document.querySelectorAll('details').forEach(d=>d.open=true); const cw = document.documentElement.clientWidth, out = [];
+        document.querySelectorAll('body *').forEach(x => { const r = x.getBoundingClientRect(); if (r.width && r.right > cw + 1 && x.offsetParent !== null) if(x.tagName!=='SPAN')out.push(x.tagName + (x.id?'#'+x.id:'') + '.' + String(x.className).slice(0,40) + ' L=' + Math.round(r.left) + ' R=' + Math.round(r.right) + ' pos=' + getComputedStyle(x).position + ' ' + (x.textContent||'').trim().slice(0,25)); });
         return out.slice(0,25); });
       wide.forEach(w => console.log('WIDE ' + w));
     }
