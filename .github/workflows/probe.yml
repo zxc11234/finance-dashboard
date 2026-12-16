@@ -18,10 +18,12 @@ jobs:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
         run: python3 .probe/sources.py
       - name: Fetch real data for the branch (not committed)
+        if: hashFiles('.probe/full') != ''
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
         run: cd site && (python3 scripts/fetch_tushare.py || true)
       - name: Data summary
+        if: hashFiles('.probe/full') != ''
         run: |
           cd site && python3 - <<'PY'
           import json
@@ -38,6 +40,7 @@ jobs:
               if k=='cn_indices' and v.get('ok'): print('   turnover',v.get('turnover'),v.get('turnover_error'))
           PY
       - name: Page check
+        if: hashFiles('.probe/full') != ''
         run: |
           cp .probe/pagecheck.js site/
           cd site
@@ -47,7 +50,7 @@ jobs:
           sleep 2
           node pagecheck.js
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && hashFiles('.probe/full') != ''
         with:
           name: site-data
           path: |
