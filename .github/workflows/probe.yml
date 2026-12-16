@@ -13,6 +13,10 @@ jobs:
         with:
           ref: tushare-full-refresh
           path: site
+      - name: Source probe
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+        run: python3 .probe/sources.py
       - name: Fetch real data for the branch (not committed)
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
@@ -42,3 +46,10 @@ jobs:
           (python3 -m http.server 8000 >/dev/null 2>&1 &)
           sleep 2
           node pagecheck.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-data
+          path: |
+            site/tushare-data.js
+            site/shot-*.png
