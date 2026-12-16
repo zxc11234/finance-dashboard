@@ -40,6 +40,14 @@ const { chromium } = require('playwright');
       const txt = await p.evaluate(() => ['tsCn','tsAsia','tsUs','tsAsofBar','tsNav','tsBody','tsReports','tsAnns','tsRadarAsof','tsEtf','tsHk','tsSectors','tsWatchTitle','watchGrid','tsFlowAsof','tfTodayNote','tfWindowNote','tsQdii','dataAsof','tsFooter'].map(id => { const e = document.getElementById(id); return id + ': ' + (e ? e.innerText.replace(/\s+/g,' ').slice(0,700) : 'MISSING'); }));
       txt.forEach(t => console.log('TEXT ' + t));
     }
+    if (vp.n==='mobile') {
+      await p.evaluate(() => switchTab('overview'));
+      await p.waitForTimeout(800);
+      const wide = await p.evaluate(() => { const cw = document.documentElement.clientWidth, out = [];
+        document.querySelectorAll('body *').forEach(x => { const r = x.getBoundingClientRect(); if (r.width && r.right > cw + 1 && x.offsetParent !== null) out.push(x.tagName + (x.id?'#'+x.id:'') + '.' + String(x.className).slice(0,40) + ' L=' + Math.round(r.left) + ' R=' + Math.round(r.right) + ' pos=' + getComputedStyle(x).position + ' ' + (x.textContent||'').trim().slice(0,25)); });
+        return out.slice(0,25); });
+      wide.forEach(w => console.log('WIDE ' + w));
+    }
     await p.evaluate(() => switchTab('market'));
     await p.waitForTimeout(800);
     await p.screenshot({ path: `shot-${vp.n}.png`, fullPage: false });
