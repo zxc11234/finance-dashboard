@@ -2,6 +2,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # 自动数据提交用的是 GITHUB_TOKEN，不会触发 push，所以在数据更新跑完后再部署一次
+  workflow_run:
+    workflows: [Update tushare data]
+    types: [completed]
 permissions:
   contents: read
   pages: write
@@ -9,11 +13,14 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

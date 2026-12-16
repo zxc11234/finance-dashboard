@@ -17,9 +17,9 @@ self.addEventListener('activate', e => {
 // Network-first for HTML (always fresh), cache-first for static assets
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // HTML and redemption data are network-first so a Pages refresh is not stuck on the last precache.
+  // HTML, redemption data and tushare data are network-first so a Pages refresh is not stuck on the last precache.
   const path = url.pathname;
-  const networkFirst = e.request.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/') || path.endsWith('/redemptions.js');
+  const networkFirst = e.request.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/') || path.endsWith('/redemptions.js') || path.endsWith('/tushare-data.js');
   if (networkFirst) {
     e.respondWith(fetch(e.request).then(r => {
       const clone = r.clone();
