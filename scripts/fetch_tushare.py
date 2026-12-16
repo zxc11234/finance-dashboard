@@ -247,16 +247,19 @@ def fetch_etfs(token, start, end):
     return {"items": items}
 
 
-def fetch_hk(token, start, end):
-    codes = ",".join(c for c, _ in HK_STOCKS)
-    rows = call(token, "hk_daily", {"ts_code": codes, "start_date": start, "end_date": end},
+def fetch_hk(token, hk_dates):
+    """港股个股。hk_daily 每小时只能调用 1 次，所以按交易日一次取全市场，再挑出关注的代码。"""
+    if not hk_dates:
+        raise TushareError("港股交易日没有取到")
+    rows = call(token, "hk_daily", {"trade_date": hk_dates[0]},
                 "ts_code,trade_date,open,high,low,close,pre_close,change,pct_chg")
+    by_code = {r.get("ts_code"): r for r in rows}
     items = []
     for code, name in HK_STOCKS:
-        mine = by_date_desc([r for r in rows if r.get("ts_code") == code])
-        items.append(bar(code, name, mine[0]) if mine else {"code": code, "name": name, "missing": True})
+        r = by_code.get(code)
+        items.append(bar(code, name, r) if r else {"code": code, "name": name, "missing": True})
     if all(it.get("missing") for it in items):
-        raise TushareError("hk_daily 没有返回这些代码的数据")
+        raise TushareError(f"hk_daily 在 {hk_dates[0]} 没有返回这些代码的数据")
     return {"items": items}
 
 
@@ -381,9 +384,12 @@ def penetration_a_codes():
     return out
 
 
-def clean_report_title(t):
+def clean_report_title(t, inst=""):
     t = re.sub(r"\.pdf$", "", str(t or ""))
-    return re.sub(r"_\d{8}$", "", t)
+    t = re.sub(r"_\d{8}$", "", t)
+    if inst and t.startswith(inst + "_"):  # 有的标题前面带「机构名_」
+        t = t[len(inst) + 1:]
+    return t
 
 
 def fetch_reports(token, trade_dates):
@@ -401,7 +407,7 @@ def fetch_reports(token, trade_dates):
                 continue
             url = str(r.get("url") or "")
             items.append({
-                "date": fmt_date(r.get("trade_date")), "title": clean_report_title(r.get("title")),
+                "date": fmt_date(r.get("trade_date")), "title": clean_report_title(r.get("title"), r.get("inst_csname") or ""),
                 "type": r.get("report_type") or "", "inst": r.get("inst_csname") or "",
                 "ind": ind if ind != "None" else "", "stock": r.get("name") or "", "holding": bool(hit_stock),
                 "url": url if url.startswith("https://") else "",
@@ -481,7 +487,9 @@ def main():
     data["global_indices"] = section(lambda: fetch_global(token, start, end))
     data["us_stocks"] = section(lambda: fetch_us_stocks(token, start, end))
     data["etfs"] = section(lambda: fetch_etfs(token, start, end))
-    data["hk_stocks"] = section(lambda: fetch_hk(token, start, end))
+    hsi = [it for it in (data["global_indices"].get("items") or []) if it.get("code") == "HSI" and it.get("date")]
+    hk_dates = [hsi[0]["date"].replace("-", "")] if hsi else sorted(trade_dates, reverse=True)[:1]
+    data["hk_stocks"] = section(lambda: fetch_hk(token, hk_dates))
     data["fund_nav"] = section(lambda: fetch_fund_nav(token, start_fund, end))
     data["techflow"] = section(lambda: fetch_techflow(token, trade_dates))
     data["margin"] = section(lambda: fetch_margin(token, start, end))

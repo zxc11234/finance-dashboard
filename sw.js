@@ -4,7 +4,7 @@ const CACHE_VERSION = '20261216-v98-tushare';
 const CACHE_NAME = 'finance-dashboard-v2-' + CACHE_VERSION;
 const ASSETS = [
   './index.html', './manifest.json', './redemptions.js', './chart.umd.min.js', './html2canvas.min.js',
-  './echarts.common.min.js', './fonts/JetBrainsMono-Regular.woff2', './fonts/JetBrainsMono-Bold.woff2'
+  './fonts/JetBrainsMono-Regular.woff2', './fonts/JetBrainsMono-Bold.woff2'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
