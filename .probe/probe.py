@@ -1,53 +1,32 @@
-import json, os, sys, time, urllib.request
+import json, os, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TOKEN = os.environ["TUSHARE_TOKEN"]
 now = datetime.now(timezone(timedelta(hours=8)))
-E = now.strftime("%Y%m%d"); S = (now - timedelta(days=10)).strftime("%Y%m%d"); D1 = (now - timedelta(days=1)).strftime("%Y%m%d")
+E = now.strftime("%Y%m%d"); S = (now - timedelta(days=10)).strftime("%Y%m%d"); D1 = "20261215"
 def call(api, params, fields=""):
     body = json.dumps({"api_name": api, "token": TOKEN, "params": params, "fields": fields}).encode()
     req = urllib.request.Request("https://api.tushare.pro", data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
-P = [
- ("index_daily", {"ts_code": "000001.SH", "start_date": S, "end_date": E}),
- ("index_global", {"ts_code": "SPX", "start_date": S, "end_date": E}),
- ("index_global", {"ts_code": "SOX", "start_date": S, "end_date": E}),
- ("index_global", {"ts_code": "NDX", "start_date": S, "end_date": E}),
- ("index_global", {"ts_code": "VIX", "start_date": S, "end_date": E}),
- ("index_global", {"ts_code": "XIN9", "start_date": S, "end_date": E}),
- ("fund_nav", {"ts_code": "017731.OF", "start_date": S, "end_date": E}),
- ("fund_daily", {"ts_code": "512480.SH", "start_date": S, "end_date": E}),
- ("us_daily", {"ts_code": "NVDA", "start_date": S, "end_date": E}),
- ("us_daily", {"ts_code": "SMH", "start_date": S, "end_date": E}),
- ("hk_daily", {"ts_code": "00700.HK", "start_date": S, "end_date": E}),
- ("daily", {"ts_code": "688012.SH", "start_date": S, "end_date": E}),
- ("daily_info", {"trade_date": D1}),
- ("moneyflow_ind_dc", {"trade_date": D1}),
- ("moneyflow_ind_ths", {"trade_date": D1}),
- ("moneyflow_hsgt", {"start_date": S, "end_date": E}),
- ("margin", {"start_date": S, "end_date": E}),
- ("index_dailybasic", {"trade_date": D1}),
- ("news", {"src": "cls", "start_date": (now - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S"), "end_date": now.strftime("%Y-%m-%d %H:%M:%S")}),
- ("major_news", {"start_date": (now - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S"), "end_date": now.strftime("%Y-%m-%d %H:%M:%S")}),
- ("cctv_news", {"date": D1}),
- ("anns_d", {"ann_date": D1}),
- ("research_report", {"start_date": S, "end_date": E}),
- ("fund_portfolio", {"ts_code": "017811.OF"}),
- ("shibor", {"start_date": S, "end_date": E}),
- ("fx_daily", {"ts_code": "USDCNH.FXCM", "start_date": S, "end_date": E}),
- ("cn_cpi", {"start_m": "202601", "end_m": "202612"}),
-]
-for api, params in P:
-    tag = api + ("(" + params.get("ts_code", "") + ")" if "ts_code" in params else "")
-    try:
-        r = call(api, params)
-    except Exception as e:
-        print(f"PROBE {tag}: NETERR {e}"); continue
-    if r.get("code") != 0:
-        print(f"PROBE {tag}: ERR {r.get('code')} {r.get('msg')}")
-    else:
-        d = r.get("data") or {}; items = d.get("items") or []; f = d.get("fields") or []
-        dk = next((k for k in ("trade_date","nav_date","date","datetime","pub_time","ann_date","end_date","month") if k in f), None)
-        latest = max((str(x[f.index(dk)]) for x in items), default="") if dk else ""
-        print(f"PROBE {tag}: OK rows={len(items)} latest={latest} fields={','.join(f[:12])}")
-    time.sleep(0.4)
+        j = json.loads(r.read())
+    if j.get("code") != 0: return None, j.get("msg")
+    d = j["data"]; return [dict(zip(d["fields"], x)) for x in d["items"]], d["fields"]
+r, f = call("moneyflow_ind_dc", {"trade_date": D1})
+print("MF fields", f)
+print("MF content_types", sorted(set(x["content_type"] for x in r)))
+for x in r:
+    if x["name"] in ("半导体","通信设备","消费电子","元件","光学光电子"): print("MF", json.dumps(x, ensure_ascii=False))
+print("MF sample", json.dumps(r[0], ensure_ascii=False))
+r, f = call("research_report", {"trade_date": D1}); print("RR fields", f); print("RR ind", sorted(set(str(x.get("ind_name")) for x in r))[:80]); print("RR types", sorted(set(str(x.get("report_type")) for x in r)))
+for x in r[:3]: print("RR", json.dumps(x, ensure_ascii=False)[:400])
+for c in ["MU","GOOGL","AMD","TSM","AVGO","KWEB","SOXX","QQQ"]:
+    rr, ff = call("us_daily", {"ts_code": c, "start_date": S, "end_date": E}); print("US", c, (len(rr) if rr is not None else ff), rr and max(x["trade_date"] for x in rr))
+    time.sleep(0.3)
+for c in ["09988.HK","03690.HK","00981.HK","03033.HK"]:
+    rr, ff = call("hk_daily", {"ts_code": c, "start_date": S, "end_date": E}); print("HK", c, (len(rr) if rr is not None else ff))
+for c in ["018036.OF","006373.OF","539002.OF","018147.OF","006503.OF"]:
+    rr, ff = call("fund_nav", {"ts_code": c, "start_date": S, "end_date": E}); print("NAV", c, rr and sorted((x["nav_date"],x["unit_nav"],x["adj_nav"]) for x in rr)[-3:])
+rr, ff = call("major_news", {"start_date": (now - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S"), "end_date": now.strftime("%Y-%m-%d %H:%M:%S")}, "title,pub_time,src")
+print("MN srcs", sorted(set(x["src"] for x in rr)))
+rr, ff = call("daily_info", {"trade_date": D1}); print("DI", [(x["ts_code"], x["ts_name"], x["amount"]) for x in rr])
+rr, ff = call("margin", {"trade_date": D1}); print("MG", rr)
+rr, ff = call("moneyflow_hsgt", {"trade_date": D1}); print("HSGT", rr)
