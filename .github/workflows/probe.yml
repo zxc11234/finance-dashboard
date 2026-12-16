@@ -9,15 +9,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Probe tushare permissions
+      - uses: actions/checkout@v4
+        with:
+          ref: tushare-full-refresh
+          path: site
+      - name: Fetch real data for the branch (not committed)
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-        run: python3 .probe/probe.py
-      - name: Page check
-        if: false
+        run: cd site && python3 scripts/fetch_tushare.py
+      - name: Data summary
         run: |
+          cd site && python3 - <<'PY'
+          import json
+          t=open('tushare-data.js',encoding='utf-8').read();d=json.loads(t[t.index('{'):t.rindex('}')+1])
+          for k,v in d.items():
+              if not isinstance(v,dict): print(k,v); continue
+              print('##',k,'ok=',v.get('ok'),'stale=',v.get('stale'),'err=',v.get('error') or v.get('stale_error'))
+              for it in (v.get('items') or [])[:40]:
+                  print('   ',json.dumps({x:it.get(x) for x in ('code','name','date','close','pct','nav','total','rzye_yi','title','inst','time') if x in it},ensure_ascii=False)[:200])
+              if k=='techflow' and v.get('ok'):
+                  print('   as_of',v['as_of'],'window',v['window'])
+                  for n,s in v['sectors'].items(): print('   ',n,[(x['date'],x['main'],x['pct'],x['lead']) for x in s['series'][-3:]])
+                  print('   ind',v['industry_tech'][:8]); print('   con',v['concept_tech'][:6])
+              if k=='cn_indices' and v.get('ok'): print('   turnover',v.get('turnover'),v.get('turnover_error'))
+          PY
+      - name: Page check
+        run: |
+          cp .probe/pagecheck.js site/
+          cd site
           npm i --no-save --silent playwright@1 >/dev/null 2>&1
           npx playwright install --with-deps chromium >/dev/null 2>&1
           (python3 -m http.server 8000 >/dev/null 2>&1 &)
           sleep 2
-          node .probe/pagecheck.js
+          node pagecheck.js
