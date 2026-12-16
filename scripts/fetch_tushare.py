@@ -159,7 +159,7 @@ def num(v, nd=None):
     return round(v, nd) if (v is not None and nd is not None) else v
 
 
-def section(fn):
+def section(fn, name=""):
     """Run one dataset; return its data or an error marker."""
     t0 = time.time()
     try:
@@ -168,7 +168,7 @@ def section(fn):
         out = {"ok": False, "error": str(exc)}
     except Exception as exc:  # keep other sections alive
         out = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-    print(f"  ...用时 {time.time() - t0:.0f} 秒", file=sys.stderr, flush=True)
+    print(f"{name} 用时 {time.time() - t0:.0f} 秒", file=sys.stderr, flush=True)
     return out
 
 
@@ -485,20 +485,20 @@ def main():
     start_fund = ymd(now - timedelta(days=30))
 
     data = {"generated_at": now.strftime("%Y-%m-%d %H:%M"), "timezone": "Asia/Shanghai", "source": "tushare"}
-    data["cn_indices"] = section(lambda: fetch_cn_indices(token, start, end))
+    data["cn_indices"] = section(lambda: fetch_cn_indices(token, start, end), "cn_indices")
     trade_dates = data["cn_indices"].get("trade_dates") or []
-    data["global_indices"] = section(lambda: fetch_global(token, start, end))
-    data["us_stocks"] = section(lambda: fetch_us_stocks(token, start, end))
-    data["etfs"] = section(lambda: fetch_etfs(token, start, end))
+    data["global_indices"] = section(lambda: fetch_global(token, start, end), "global_indices")
+    data["us_stocks"] = section(lambda: fetch_us_stocks(token, start, end), "us_stocks")
+    data["etfs"] = section(lambda: fetch_etfs(token, start, end), "etfs")
     hsi = [it for it in (data["global_indices"].get("items") or []) if it.get("code") == "HSI" and it.get("date")]
     hk_dates = [hsi[0]["date"].replace("-", "")] if hsi else sorted(trade_dates, reverse=True)[:1]
-    data["hk_stocks"] = section(lambda: fetch_hk(token, hk_dates))
-    data["fund_nav"] = section(lambda: fetch_fund_nav(token, start_fund, end))
-    data["techflow"] = section(lambda: fetch_techflow(token, trade_dates))
-    data["margin"] = section(lambda: fetch_margin(token, start, end))
-    data["reports"] = section(lambda: fetch_reports(token, trade_dates))
-    data["anns"] = section(lambda: fetch_anns(token, trade_dates))
-    data["news"] = section(lambda: fetch_news(token, now))
+    data["hk_stocks"] = section(lambda: fetch_hk(token, hk_dates), "hk_stocks")
+    data["fund_nav"] = section(lambda: fetch_fund_nav(token, start_fund, end), "fund_nav")
+    data["techflow"] = section(lambda: fetch_techflow(token, trade_dates), "techflow")
+    data["margin"] = section(lambda: fetch_margin(token, start, end), "margin")
+    data["reports"] = section(lambda: fetch_reports(token, trade_dates), "reports")
+    data["anns"] = section(lambda: fetch_anns(token, trade_dates), "anns")
+    data["news"] = section(lambda: fetch_news(token, now), "news")
 
     # 某个分区这次失败、上次成功时，沿用上次的数据并标明
     previous = load_previous()
