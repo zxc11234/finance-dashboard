@@ -16,7 +16,7 @@ jobs:
       - name: Source probe
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-        run: python3 .probe/sources.py
+        run: echo skip
       - name: Fetch real data for the branch (not committed)
         if: hashFiles('.probe/full') != ''
         env:
@@ -38,6 +38,7 @@ jobs:
                   for n,s in v['sectors'].items(): print('   ',n,[(x['date'],x['main'],x['pct'],x['lead']) for x in s['series'][-3:]])
                   print('   ind',v['industry_tech'][:8]); print('   con',v['concept_tech'][:6])
               if k=='cn_indices' and v.get('ok'): print('   turnover',v.get('turnover'),v.get('turnover_error'))
+              if k in ('fx','hsgt','us_extra','hk_stocks'): print('   RAW',json.dumps({x:y for x,y in v.items() if x!='items'},ensure_ascii=False)[:900]); print('   ITEMS',json.dumps(v.get('items'),ensure_ascii=False)[:900])
           PY
       - name: Page check
         if: hashFiles('.probe/full') != ''
