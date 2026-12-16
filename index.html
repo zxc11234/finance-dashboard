@@ -732,6 +732,67 @@
 
 </div>
 <div id="tab-market" style="display:none;">
+<div class="us-panel" id="tsPanel">
+    <div class="us-panel-title">tushare 自动数据 <span class="date-badge" id="tsStamp">加载中</span></div>
+    <div id="tsBody"><p class="us-note">正在读取 tushare-data.js。</p></div>
+    <p class="us-note" style="margin-top:8px">这一块由 GitHub Actions 定时从 tushare 拉取，北京时间工作日 16:30 与次日 06:30 各更新一次，也可以在 Actions 里手动运行。下面手写的面板和要闻不会被它改动。</p>
+  </div>
+<script>
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pct(v){if(v==null||isNaN(v))return'<span class="muted">—</span>';var cls=v>0?'green':(v<0?'red':'muted');return'<span class="'+cls+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%</span>';}
+  function n2(v){return v==null||isNaN(v)?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function n4(v){return v==null||isNaN(v)?'—':Number(v).toFixed(4);}
+  function md(d){return d?String(d).slice(5).replace('-','/'):'';}
+  function fail(title,sec){return'<p class="us-note">'+esc(title)+'：没有取到。'+esc(sec&&sec.error||'')+'</p>';}
+  function grid(items){
+    return'<div class="idx-grid">'+items.map(function(it){
+      if(it.missing)return'<div class="idx-cell"><div class="k">'+esc(it.name)+'</div><div class="v">—</div><div class="c muted">近期无数据</div></div>';
+      return'<div class="idx-cell"><div class="k">'+esc(it.name)+' · '+esc(md(it.date))+'</div><div class="v">'+n2(it.close)+'</div><div class="c">'+pct(it.pct)+'</div></div>';
+    }).join('')+'</div>';
+  }
+  function render(D){
+    var body=document.getElementById('tsBody'),stamp=document.getElementById('tsStamp');
+    if(!body)return;
+    if(!D){stamp.textContent='尚未生成';body.innerHTML='<p class="us-note">还没有 tushare 数据。在仓库 Settings → Secrets and variables → Actions 添加 TUSHARE_TOKEN 后，到 Actions 运行「Update tushare data」。</p>';return;}
+    stamp.textContent='更新于 '+D.generated_at+' 北京时间';
+    var h='';
+    var cn=D.cn_indices;
+    h+='<h3 style="margin:4px 0 8px">A 股指数</h3>';
+    if(cn&&cn.ok){
+      h+=grid(cn.items||[]);
+      var t=(cn.turnover||[])[0],p=(cn.turnover||[])[1];
+      if(t){var diff=p?t.total-p.total:null;h+='<p class="us-note">'+esc(t.date)+' 两市成交 '+n2(t.total)+' 亿元（沪市 '+n2(t.sh)+' + 深市 '+n2(t.sz)+'）'+(p?'，较 '+esc(md(p.date))+' '+(diff>=0?'放量 ':'缩量 ')+n2(Math.abs(diff))+' 亿元':'')+'。按上证综指与深证综指成交额相加。</p>';}
+    }else h+=fail('A 股指数（index_daily）',cn);
+    var gl=D.global_indices;
+    h+='<h3 style="margin:12px 0 8px">境外指数</h3>';
+    h+=(gl&&gl.ok)?grid(gl.items||[]):fail('境外指数（index_global）',gl);
+    var fn=D.fund_nav;
+    h+='<h3 style="margin:12px 0 8px">持仓基金已公布净值</h3>';
+    if(fn&&fn.ok){
+      h+='<table class="nav-mini"><thead><tr><th style="text-align:left">代码</th><th style="text-align:left">基金</th><th>净值日</th><th>单位净值</th><th>日涨跌</th></tr></thead><tbody>'+
+        (fn.items||[]).map(function(it){return'<tr><td>'+esc(it.code)+'</td><td style="text-align:left">'+esc(it.name)+'</td><td>'+(it.missing?'—':esc(md(it.date)))+'</td><td>'+n4(it.nav)+'</td><td>'+pct(it.pct)+'</td></tr>';}).join('')+
+        '</tbody></table><p class="us-note">已公布单位净值，不是盘中估值，不重估已确认市值。日涨跌按复权净值计算。</p>';
+    }else h+=fail('基金净值（fund_nav）',fn);
+    var nw=D.news;
+    h+='<h3 style="margin:12px 0 8px">快讯 · 近 24 小时</h3>';
+    if(nw&&nw.ok){
+      var items=nw.items||[];
+      if(!items.length)h+='<p class="us-note">近 24 小时没有快讯。</p>';
+      var row=function(it){var txt=it.title||it.content;var extra=it.title&&it.content?'<div class="news-meta" style="width:100%">'+esc(it.content)+'</div>':'';return'<div class="news-item"><span class="news-time">'+esc(String(it.time).slice(5,16))+'</span><span class="news-title">'+esc(txt)+'</span>'+extra+'</div>';};
+      h+=items.slice(0,10).map(row).join('');
+      if(items.length>10)h+='<details class="collap"><summary>更多快讯 '+(items.length-10)+' 条<span class="chev">▶</span></summary><div class="collap-body">'+items.slice(10).map(row).join('')+'</div></details>';
+      h+='<p class="us-note">来源：tushare 新闻快讯（'+esc(nw.src)+'）。快讯是媒体原文摘录，没有逐条核实。</p>';
+    }else h+=fail('快讯（news）',nw);
+    body.innerHTML=h;
+  }
+  var s=document.createElement('script');
+  s.src='tushare-data.js?t='+Date.now();
+  s.onload=function(){render(window.TUSHARE_DATA||null);};
+  s.onerror=function(){render(null);};
+  document.head.appendChild(s);
+})();
+</script>
 <div class="us-panel">
     <div class="us-panel-title">A股 2026-12-03 收盘 · 继续缩量收跌，创业板和科创50较弱 <span class="date-badge" data-asof="2026-12-03">市场 2026-12-03</span></div>
     <div class="idx-grid">
