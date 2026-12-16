@@ -1,9 +1,9 @@
 // Cache version - increment on each deploy
-const CACHE_VERSION = '20261216-v98-tushare';
+const CACHE_VERSION = '20261216-v99-web';
 
 const CACHE_NAME = 'finance-dashboard-v2-' + CACHE_VERSION;
 const ASSETS = [
-  './index.html', './manifest.json', './redemptions.js', './chart.umd.min.js', './html2canvas.min.js',
+  './index.html', './manifest.json', './redemptions.js', './chart.umd.min.js',
   './fonts/JetBrainsMono-Regular.woff2', './fonts/JetBrainsMono-Bold.woff2'
 ];
 self.addEventListener('install', e => {

@@ -18,7 +18,7 @@
   function staleNote(s){return s&&s.stale?'<p class="us-note amber">这一块本次没有取到（'+esc(s.stale_error)+'），下面沿用 '+esc(s.stale_since||'上次')+' 的数据。</p>':'';}
   function missNote(name,k){var s=D&&D[k];var why=s&&s.error?'：'+esc(s.error):'';return '<p class="miss">— '+esc(name)+'没有取到'+why+'</p>';}
   function latestDate(items){var d='';(items||[]).forEach(function(it){if(it.date&&it.date>d)d=it.date;});return d;}
-  function badge(date){return date?'<span class="date-badge" data-ts-asof="'+esc(date)+'">tushare · '+esc(date)+'</span>':'';}
+  function badge(date,src){return date?'<span class="date-badge" data-ts-asof="'+esc(date)+'">'+esc(src||'tushare')+' · '+esc(date)+'</span>':'';}
   function idxCell(it,showDate){
     if(!it||it.missing)return '<div class="idx-cell"><div class="k">'+esc(it&&it.name)+'</div><div class="v">—</div><div class="c muted">近期无数据</div></div>';
     return '<div class="idx-cell"><div class="k">'+esc(it.name)+(showDate?' · '+esc(md(it.date)):'')+'</div><div class="v">'+fmt(it.close)+'</div><div class="c">'+pctSpan(it.pct)+'</div></div>';
@@ -63,29 +63,42 @@
       '<div class="us-note">'+items.map(function(it){return ohlc(it);}).filter(Boolean).join('；')+'。各市场按自己的交易日，日期不同时卡片上会标出。</div>');
   }
   function usItems(){
-    var idx=byRegion('us'),st=sec('us_stocks');
-    return {idx:idx,stocks:st?(st.items||[]):[]};
+    var idx=byRegion('us'),st=sec('us_stocks'),ex=sec('us_extra');
+    var extra=ex?(ex.items||[]):[];
+    // 指数放前面：道指、标普、纳指、纳指100、费城半导体、VIX，然后是个股和 ETF
+    var exIdx=extra.filter(function(x){return x.code==='NDX'||x.code==='SOX'||x.code==='VIX';});
+    var exEtf=extra.filter(function(x){return !(x.code==='NDX'||x.code==='SOX'||x.code==='VIX');});
+    return {idx:idx,extraIdx:exIdx,stocks:st?(st.items||[]):[],etfs:exEtf,extra:extra};
+  }
+  function extraNote(u){
+    var ex=D&&D.us_extra;
+    if(!ex)return '';
+    if(!ex.ok)return '<p class="miss">— 费城半导体、纳指100、VIX、SMH、SOXX、KWEB 没有取到：'+esc(ex.error)+'</p>';
+    var srcs={};u.extra.forEach(function(it){if(!it.missing)(srcs[it.src]=srcs[it.src]||[]).push(it.name.replace(/ (SMH|SOXX|KWEB)$/,' $1'));});
+    var miss=u.extra.filter(function(it){return it.missing;}).map(function(it){return it.name;});
+    var parts=Object.keys(srcs).map(function(k){return srcs[k].join('、')+'来自'+k;});
+    return ' tushare 没有的品种从公开网站取：'+parts.join('；')+'。'+(miss.length?'这次没取到：'+miss.join('、')+'。':'')+(ex.stale?' 这些沿用了 '+esc(ex.stale_since)+' 的数据。':'');
   }
   function renderUs(){
-    var u=usItems(),all=u.idx.concat(u.stocks);
+    var u=usItems(),all=u.idx.concat(u.extraIdx,u.stocks,u.etfs);
     if(!all.length){set('tsUs','<div class="us-panel-title">美股收盘</div>'+missNote('美股','global_indices'));set('tsRadarUs','');return;}
     var d=latestDate(all);
+    var src=u.extra.length?'tushare + 公开网站':'tushare';
     var cards='<div class="us-cards">'+all.map(usCard).join('')+'</div>';
-    var note='<div class="us-note">美东 '+esc(d)+' 常规时段收盘。'+u.idx.map(function(it){return ohlc(it);}).filter(Boolean).join('；')+'。'+
-      '费城半导体指数、VIX、纳斯达克100 和美股 ETF（SMH、SOXX、中概互联网ETF）tushare 没有提供，这里不再显示。</div>';
-    set('tsUs','<div class="us-panel-title">美股 '+esc(d)+' 收盘 '+badge(d)+'</div>'+cards+staleNote(D.us_stocks)+note);
-    set('tsRadarUs','<div class="us-panel-title">美东 '+esc(d)+' 常规时段收盘 · 与上方收盘卡相同 '+badge(d)+'</div>'+cards);
+    var note='<div class="us-note">美东 '+esc(d)+' 常规时段收盘。'+u.idx.concat(u.extraIdx).map(function(it){return ohlc(it);}).filter(Boolean).join('；')+'。'+extraNote(u)+'</div>';
+    set('tsUs','<div class="us-panel-title">美股 '+esc(d)+' 收盘 '+badge(d,src)+'</div>'+cards+staleNote(D.us_stocks)+note);
+    set('tsRadarUs','<div class="us-panel-title">美东 '+esc(d)+' 常规时段收盘 · 与上方收盘卡相同 '+badge(d,src)+'</div>'+cards);
   }
   function renderAsofBars(){
     var cn=sec('cn_indices'),u=usItems(),nav=sec('fund_nav');
-    var cnD=cn?latestDate(cn.items):'—',usD=latestDate(u.idx.concat(u.stocks))||'—';
+    var cnD=cn?latestDate(cn.items):'—',usD=latestDate(u.idx.concat(u.stocks,u.extra))||'—';
     var navA='—',navQ='—';
     if(nav){navA=latestDate((nav.items||[]).filter(function(x){return x.group==='holding';}))||'—';navQ=latestDate((nav.items||[]).filter(function(x){return x.group==='watch';}))||'—';}
-    set('tsAsofBar','<div><strong>行情更新 '+esc(D.generated_at)+'</strong> · Asia/Shanghai · 数据源 tushare · A股 '+esc(cnD)+' · 美股 '+esc(usD)+'</div>'+
+    set('tsAsofBar','<div><strong>行情更新 '+esc(D.generated_at)+'</strong> · Asia/Shanghai · 数据源 tushare 和公开网站 · A股 '+esc(cnD)+' · 美股 '+esc(usD)+'</div>'+
       '<div class="asof-sub">收盘面板、净值、资金流、研报和公告每个工作日北京时间 16:30 和次日 06:30 自动更新。持仓基金净值日 '+esc(navA)+'，QDII 净值日 '+esc(navQ)+'。要闻速览是手写整理，按各条自己的日期读。收益簿 KPI 和持仓截图不从 tushare 来，仍以各自标注的日期为准。</div>');
     var etf=sec('etfs'),hk=sec('hk_stocks'),tf=sec('techflow');
     set('tsRadarAsof','<div><strong>市场雷达</strong> · A股 '+esc(cnD)+' · 美股 '+esc(usD)+' · ETF '+esc(etf?latestDate(etf.items):'—')+' · 港股 '+esc(hk?latestDate(hk.items):'—')+' · 五板块 '+esc(tf?tf.as_of:'—')+'</div>'+
-      '<div class="asof-sub">本折叠里的行情都来自 tushare，与上方面板同一次更新。产业链图和医药代码目录是手写的，不随行情更新。</div>');
+      '<div class="asof-sub">本折叠里的行情和上方面板是同一次更新，主要来自 tushare；费城半导体、VIX、纳指100、美股 ETF 和超限时的港股个股来自公开网站，卡片下方注明了来源。产业链图和医药代码目录是手写的，不随行情更新。</div>');
     // 页头「数据时点」
     var m=$('asofMarket');
     if(m&&cn){m.setAttribute('data-asof',cnD);clearStale(m);var t=m.querySelector('.asof-date');if(t)t.textContent='A股 '+md(cnD)+' · 美股 '+md(usD)+' · tushare';}
@@ -138,8 +151,14 @@
     if(!s&&!idx.length){set('tsHk','<h2 style="margin-bottom:8px">港股</h2>'+missNote('港股行情','hk_stocks'));return;}
     var items=idx.concat(s?s.items:[]);
     var d=latestDate(items);
-    set('tsHk','<h2 style="margin-bottom:8px">港股 <span style="font-size:.7rem;color:var(--muted)">· '+esc(d)+' 收盘</span> '+badge(d)+'</h2>'+(s?staleNote(s):missNote('港股个股','hk_stocks'))+grid(items)+
-      '<p style="font-size:.72rem;color:var(--muted);margin-top:8px">涨跌相对各自前收。港股个股接口当前每小时只能调用 1 次，偶尔会沿用上一次的数据。</p>');
+    var web=s&&s.source&&s.source!=='tushare';
+    var intraday=web&&(s.items||[]).some(function(it){return !it.missing&&it.closed===false;});
+    var when=intraday?'盘中 '+esc(((s.items||[]).filter(function(it){return it.time;})[0]||{}).time||''):'收盘';
+    var src=web?'tushare + '+s.source:'tushare';
+    var note='涨跌相对各自前收。恒生指数和恒生科技来自 tushare。';
+    if(web)note+='港股个股这次来自'+esc(s.source)+'，因为 tushare 港股接口没有取到（'+esc(s.tushare_error||'')+'）。tushare 这个接口每天只能调 5 次。';
+    set('tsHk','<h2 style="margin-bottom:8px">港股 <span style="font-size:.7rem;color:var(--muted)">· '+esc(d)+' '+when+'</span> '+badge(d,src)+'</h2>'+(s?staleNote(s):missNote('港股个股','hk_stocks'))+grid(items)+
+      '<p style="font-size:.72rem;color:var(--muted);margin-top:8px">'+note+'</p>');
   }
   function renderSectors(){
     var tf=sec('techflow');
@@ -226,6 +245,34 @@
       (items.length?list:'<p class="miss">— 近 '+esc(s.days)+' 个交易日 '+esc((s.stocks||[]).join('、'))+' 没有新公告</p>')+
       '<h4 style="margin:14px 0 8px">手写整理的事件</h4>');
   }
+  function hsgtLine(){
+    var s=D&&D.hsgt;
+    if(!s)return '';
+    if(!s.ok)return '<p class="miss">— 北向资金没有取到：'+esc(s.error)+'</p>';
+    var it=s.items||[],t=it[0],p=it[1];
+    if(!t)return '';
+    var avg=it.slice(0,5).reduce(function(a,x){return a+x.total;},0)/Math.min(5,it.length);
+    return '<p class="us-note">'+esc(t.date)+' 北向资金成交 '+fmt(t.total)+' 亿元（沪股通 '+fmt(t.hgt)+' + 深股通 '+fmt(t.sgt)+'）'+
+      (p?'，较 '+esc(md(p.date))+' 的 '+fmt(p.total)+' 亿元'+(t.total>=p.total?'增加 ':'减少 ')+fmt(Math.abs(t.total-p.total))+' 亿元':'')+
+      '，近 '+Math.min(5,it.length)+' 日平均 '+fmt(avg)+' 亿元。交易所 2024 年 8 月起不再公布北向每日净买入，所以这里看成交额。'+(s.stale?'（沿用 '+esc(s.stale_since)+'）':'')+'</p>';
+  }
+  function fxLine(){
+    var s=D&&D.fx;
+    if(!s)return '';
+    if(!s.ok)return '<p class="miss">— 人民币汇率没有取到：'+esc(s.error)+'</p>';
+    var bits=[];
+    var fx=s.fixing;
+    if(fx&&(fx.items||[]).length){
+      var usd=fx.items.filter(function(x){return x.pair==='USD/CNY';})[0];
+      var rest=fx.items.filter(function(x){return x.pair!=='USD/CNY';});
+      if(usd){var bp=usd.bp;bits.push(esc(fx.date)+' 美元兑人民币中间价 '+Number(usd.price).toFixed(4)+(isNum(bp)&&bp!==0?'（'+(bp>0?'调高 ':'调低 ')+Math.abs(bp)+' 个基点，人民币'+(bp>0?'走弱':'走强')+'）':'（与上日持平）'));}
+      if(rest.length)bits.push(rest.map(function(x){return x.name+' '+Number(x.price).toFixed(4);}).join('，'));
+    }
+    var cnh=s.cnh;
+    if(cnh&&cnh.length){var a=cnh[0],b=cnh[1];bits.push(esc(a.date)+' 离岸人民币（美元/离岸人民币）收 '+Number(a.close).toFixed(4)+(b?'，前一日 '+Number(b.close).toFixed(4):''));}
+    if(!bits.length)return '';
+    return '<p class="us-note">汇率：'+bits.join('；')+'。中间价来自中国外汇交易中心，离岸人民币来自 tushare。QDII 基金按人民币计价，人民币走弱时美元资产折算成人民币会多一些。'+(s.errors&&s.errors.length?' 这次没取到：'+esc(s.errors.join('；'))+'。':'')+'</p>';
+  }
   function renderNews(){
     var nw=sec('news');
     var h='';
@@ -234,6 +281,7 @@
       var t=mg.items[0],p=mg.items[1];
       h+='<p class="us-note">'+esc(t.date)+' 两融余额 '+fmt(t.rzrqye_yi)+' 亿元，其中融资余额 '+fmt(t.rzye_yi)+' 亿元'+(p?'，较 '+esc(md(p.date))+' '+(t.rzye_yi>=p.rzye_yi?'增加 ':'减少 ')+fmt(Math.abs(t.rzye_yi-p.rzye_yi))+' 亿元':'')+'。</p>';
     }
+    h+=hsgtLine()+fxLine();
     h+='<h3 style="margin:10px 0 8px">快讯 · 近 24 小时</h3>';
     if(nw){
       var items=nw.items||[];

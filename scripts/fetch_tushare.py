@@ -9,6 +9,10 @@ account lacks the points or permission for it, or hits a rate limit), that
 section keeps the previous run's data marked as stale when there is any, or
 records the error message, and the other sections are still written.
 
+Items tushare does not carry (PHLX semiconductor index, Nasdaq-100, VIX,
+SMH, SOXX, the CNY central parity, and Hong Kong stocks when hk_daily is over
+its daily limit) come from public websites through scripts/web_sources.py.
+
 Only the Python standard library is used.
 """
 import json
@@ -19,6 +23,10 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_sources  # noqa: E402  公开网站上的补充行情
+from web_sources import WebError  # noqa: E402
 
 API_URL = os.environ.get("TUSHARE_API_URL", "https://api.tushare.pro")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -164,7 +172,7 @@ def section(fn, name=""):
     t0 = time.time()
     try:
         out = {"ok": True, **fn()}
-    except TushareError as exc:
+    except (TushareError, WebError) as exc:
         out = {"ok": False, "error": str(exc)}
     except Exception as exc:  # keep other sections alive
         out = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
@@ -263,6 +271,64 @@ def fetch_hk(token, hk_dates):
         items.append(bar(code, name, r) if r else {"code": code, "name": name, "missing": True})
     if all(it.get("missing") for it in items):
         raise TushareError(f"hk_daily 在 {hk_dates[0]} 没有返回这些代码的数据")
+    return {"items": items}
+
+
+def fetch_hk_any(token, hk_dates):
+    """港股个股：先用 tushare，超过每天 5 次的限额或没取到时改用腾讯行情。"""
+    try:
+        out = fetch_hk(token, hk_dates)
+        out["source"] = "tushare"
+        return out
+    except TushareError as exc:
+        tushare_error = str(exc)
+    out = web_sources.hk_quotes(HK_STOCKS)
+    out["source"] = "腾讯行情"
+    out["tushare_error"] = tushare_error
+    return out
+
+
+def fetch_fx(token, start, end):
+    """人民币汇率：中间价来自中国外汇交易中心，离岸人民币来自 tushare fx_daily。"""
+    out, errors = {}, []
+    try:
+        out["fixing"] = web_sources.cny_fixing()
+    except (WebError, ValueError) as exc:
+        errors.append(f"中间价：{exc}")
+    try:
+        rows = by_date_desc(call(token, "fx_daily", {"ts_code": "USDCNH.FXCM", "start_date": start, "end_date": end},
+                                 "ts_code,trade_date,bid_close,ask_close"))
+        series = []
+        for r in rows[:6]:
+            b, a = num(r.get("bid_close")), num(r.get("ask_close"))
+            if b and a:
+                series.append({"date": fmt_date(r["trade_date"]), "close": round((b + a) / 2, 4)})
+        if series:
+            out["cnh"] = series
+        else:
+            errors.append("离岸人民币：fx_daily 没有数据")
+    except TushareError as exc:
+        errors.append(f"离岸人民币：{exc}")
+    if not out:
+        raise WebError("；".join(errors))
+    out["errors"] = errors
+    return out
+
+
+def fetch_hsgt(token, start, end):
+    """北向资金。交易所 2024 年 8 月起不再公布北向每日净买入，这里给的是沪股通、深股通的成交额。"""
+    rows = by_date_desc(call(token, "moneyflow_hsgt", {"start_date": start, "end_date": end},
+                             "trade_date,hgt,sgt,north_money"))
+    items = []
+    for r in rows[:10]:
+        h, z = num(r.get("hgt")), num(r.get("sgt"))
+        if h is None or z is None:
+            continue
+        # 单位：百万元 → 亿元
+        items.append({"date": fmt_date(r["trade_date"]), "hgt": round(h / 100, 2), "sgt": round(z / 100, 2),
+                      "total": round((h + z) / 100, 2)})
+    if not items:
+        raise TushareError("moneyflow_hsgt 没有返回数据")
     return {"items": items}
 
 
@@ -492,7 +558,10 @@ def main():
     data["etfs"] = section(lambda: fetch_etfs(token, start, end), "etfs")
     hsi = [it for it in (data["global_indices"].get("items") or []) if it.get("code") == "HSI" and it.get("date")]
     hk_dates = [hsi[0]["date"].replace("-", "")] if hsi else sorted(trade_dates, reverse=True)[:1]
-    data["hk_stocks"] = section(lambda: fetch_hk(token, hk_dates), "hk_stocks")
+    data["hk_stocks"] = section(lambda: fetch_hk_any(token, hk_dates), "hk_stocks")
+    data["us_extra"] = section(web_sources.us_extra, "us_extra")
+    data["fx"] = section(lambda: fetch_fx(token, start, end), "fx")
+    data["hsgt"] = section(lambda: fetch_hsgt(token, start, end), "hsgt")
     data["fund_nav"] = section(lambda: fetch_fund_nav(token, start_fund, end), "fund_nav")
     data["techflow"] = section(lambda: fetch_techflow(token, trade_dates), "techflow")
     data["margin"] = section(lambda: fetch_margin(token, start, end), "margin")
