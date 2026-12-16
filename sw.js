@@ -1,10 +1,10 @@
 // Cache version - increment on each deploy
-const CACHE_VERSION = '20261216-v97-full';
+const CACHE_VERSION = '20261216-v99-web';
 
 const CACHE_NAME = 'finance-dashboard-v2-' + CACHE_VERSION;
 const ASSETS = [
-  './index.html', './manifest.json', './redemptions.js', './chart.umd.min.js', './html2canvas.min.js',
-  './echarts.common.min.js', './fonts/JetBrainsMono-Regular.woff2', './fonts/JetBrainsMono-Bold.woff2'
+  './index.html', './manifest.json', './redemptions.js', './chart.umd.min.js',
+  './fonts/JetBrainsMono-Regular.woff2', './fonts/JetBrainsMono-Bold.woff2'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // HTML, redemption data and tushare data are network-first so a Pages refresh is not stuck on the last precache.
   const path = url.pathname;
-  const networkFirst = e.request.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/') || path.endsWith('/redemptions.js') || path.endsWith('/tushare-data.js');
+  const networkFirst = e.request.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/') || path.endsWith('/redemptions.js') || path.endsWith('/tushare-data.js') || path.endsWith('/tushare-render.js');
   if (networkFirst) {
     e.respondWith(fetch(e.request).then(r => {
       const clone = r.clone();
