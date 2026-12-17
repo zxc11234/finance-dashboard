@@ -1,7 +1,7 @@
-/* 现金 / 赎回在途（C1）。金额是估算：11/03 净值 × 份额，确认到账后改 status / confirmedAmount。 */
+/* 现金 / 赎回在途（C1）。全部已到账的记录只作历史；到账后的钱在余额宝里，不重复计入现金。 */
 window.REDEMPTIONS = {
-  "asOf": "2026-11-04",
-  "note": "支付宝 13:52–14:00 已提交；金额按 11/03 净值×份额粗算，11/04 确认净值到账后请改 status/confirmedAmount",
+  "asOf": "2026-12-17",
+  "note": "全部赎回已到账：11-04 六笔 11 月到账；嘉实、建信 12-08 两笔用户 12-17 确认到账，金额含在支付宝 12-17 总金额 1,799,459.19 里，不另计。",
   "cashTargetPct": 0.12,
   "redemptions": [
     {
@@ -13,8 +13,9 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 2.0023,
       "amountEst": 258887,
-      "status": "已提交",
-      "expectedArrive": "2026-11-05"
+      "status": "已到账",
+      "expectedArrive": "2026-11-05",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
     },
     {
       "date": "2026-11-04",
@@ -25,8 +26,9 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 3.6473,
       "amountEst": 227929,
-      "status": "已提交",
-      "expectedArrive": "2026-11-05"
+      "status": "已到账",
+      "expectedArrive": "2026-11-05",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
     },
     {
       "date": "2026-11-04",
@@ -37,8 +39,9 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 4.0121,
       "amountEst": 254067,
-      "status": "已提交",
-      "expectedArrive": "2026-11-05"
+      "status": "已到账",
+      "expectedArrive": "2026-11-05",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
     },
     {
       "date": "2026-11-04",
@@ -49,8 +52,9 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 1.0976,
       "amountEst": 40819,
-      "status": "已提交",
-      "expectedArrive": "2026-11-05"
+      "status": "已到账",
+      "expectedArrive": "2026-11-05",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
     },
     {
       "date": "2026-11-04",
@@ -61,8 +65,9 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 1.1869,
       "amountEst": 19918,
-      "status": "已提交",
-      "expectedArrive": "2026-11-06"
+      "status": "已到账",
+      "expectedArrive": "2026-11-06",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
     },
     {
       "date": "2026-11-04",
@@ -73,14 +78,39 @@ window.REDEMPTIONS = {
       "navRefDate": "2026-11-03",
       "navRef": 1.5091,
       "amountEst": 15448,
-      "status": "已提交",
-      "expectedArrive": "2026-11-05"
+      "status": "已到账",
+      "expectedArrive": "2026-11-05",
+      "arriveNote": "11 月已到账，算在之后的余额宝里"
+    },
+    {
+      "date": "2026-12-08",
+      "account": "嘉实",
+      "code": "017731",
+      "name": "嘉实全球产业升级股票发起式C",
+      "shares": 55450.5,
+      "status": "已到账",
+      "arriveNote": "含在支付宝 12-17 总金额里（用户 12-17 确认）"
+    },
+    {
+      "date": "2026-12-08",
+      "account": "建信",
+      "code": "018147",
+      "name": "建信新兴市场混合C",
+      "shares": 98777.69,
+      "status": "已到账",
+      "arriveNote": "含在支付宝 12-17 总金额里（用户 12-17 确认）"
     }
   ],
   "amountEstTotal": 817068,
   "ops": {
     "doNotRebuyIcAiToday": true,
     "qdiiDefaultHold": true,
-    "remainingFocus": ["018036", "006373", "539002", "017731", "018147"]
+    "remainingFocus": [
+      "018036",
+      "006373",
+      "539002",
+      "017731",
+      "018147"
+    ]
   }
 };
